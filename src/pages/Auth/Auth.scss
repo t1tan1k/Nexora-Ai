@@ -114,9 +114,39 @@
 }
 
 .auth-main {
+  position: relative;
   display: grid;
   place-items: center;
-  padding: 40px 20px;
+  padding: 90px 20px 40px;
+}
+
+.auth-top {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .auth-back {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-gray);
+    transition: color 0.2s, gap 0.25s;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover {
+      color: var(--text);
+      gap: 10px;
+    }
+  }
 }
 
 .auth-card {

@@ -7,7 +7,8 @@ import { spotlightMove } from '../../utils/helpers'
 import './Tools.scss'
 
 function Tools() {
-  const { favorites, toggleFavorite } = useApp()
+  const { favorites, toggleFavorite, t } = useApp()
+  const tt = t.tools
   const location = useLocation()
   const navigate = useNavigate()
   const [query, setQuery] = useState(location.state?.q ?? '')
@@ -17,20 +18,23 @@ function Tools() {
   const list = TOOLS.filter((t) => {
     if (category === 'Saved' && !favorites.includes(t.id)) return false
     if (category !== 'All' && category !== 'Saved' && t.category !== category) return false
-    return !q || `${t.name} ${t.desc} ${t.category}`.toLowerCase().includes(q)
+    const item = tt.items[t.id]
+    return !q || `${item.name} ${item.desc} ${tt.categories[t.category]}`.toLowerCase().includes(q)
   })
 
   function openTool(tool) {
-    navigate('/chat', { state: { prompt: tool.prompt, newChat: true } })
+    navigate('/chat', {
+      state: { prompt: tt.items[tool.id].prompt, newChat: true },
+    })
   }
 
   return (
     <div className="tools">
       <div className="page-head">
         <h1>
-          AI <span className="gradient-text">Tools</span>
+          {tt.title1} <span className="gradient-text">{tt.title2}</span>
         </h1>
-        <p>Pick a tool — it opens the chat with a ready-made prompt.</p>
+        <p>{tt.sub}</p>
       </div>
 
       <div className="tools-toolbar">
@@ -38,27 +42,28 @@ function Tools() {
           {CATEGORIES.map((c) => (
             <button key={c} className={`chip ${category === c ? 'active' : ''}`} onClick={() => setCategory(c)}>
               {c === 'Saved' && <Star className="chip-star" />}
-              {c}
+              {tt.categories[c]}
             </button>
           ))}
         </div>
         <div className="tools-search">
           <Search />
-          <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tools..." />
+          <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tt.search} />
         </div>
       </div>
 
       {list.length === 0 ? (
         <div className="empty-state glass">
           <SearchX />
-          <h3>{category === 'Saved' && !q ? 'No saved tools yet' : 'Nothing found'}</h3>
-          <p>{category === 'Saved' && !q ? 'Tap the star on any tool to save it here.' : 'Try another word or category.'}</p>
+          <h3>{category === 'Saved' && !q ? tt.noSaved : tt.nothing}</h3>
+          <p>{category === 'Saved' && !q ? tt.noSavedText : tt.nothingText}</p>
         </div>
       ) : (
         <div className="tools-grid stagger" key={category + q}>
           {list.map((tool) => {
             const Icon = tool.icon
             const fav = favorites.includes(tool.id)
+            const item = tt.items[tool.id]
             return (
               <div
                 key={tool.id}
@@ -80,16 +85,16 @@ function Tools() {
                       e.stopPropagation()
                       toggleFavorite(tool.id)
                     }}
-                    aria-label={fav ? 'Remove from saved' : 'Save tool'}
+                    aria-label={fav ? tt.unsave : tt.save}
                   >
                     <Star />
                   </button>
                 </div>
-                <span className="tool-cat">{tool.category}</span>
-                <h3>{tool.name}</h3>
-                <p>{tool.desc}</p>
+                <span className="tool-cat">{tt.categories[tool.category]}</span>
+                <h3>{item.name}</h3>
+                <p>{item.desc}</p>
                 <span className="tool-use">
-                  Use tool <ArrowRight />
+                  {tt.use} <ArrowRight />
                 </span>
               </div>
             )

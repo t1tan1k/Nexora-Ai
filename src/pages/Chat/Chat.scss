@@ -507,6 +507,20 @@
       opacity: 0.4;
       cursor: not-allowed;
     }
+
+    &.stop {
+      animation: pop 0.25s $ease backwards;
+
+      svg {
+        width: 14px;
+        height: 14px;
+        fill: currentColor;
+      }
+
+      &:hover svg {
+        transform: none;
+      }
+    }
   }
 }
 

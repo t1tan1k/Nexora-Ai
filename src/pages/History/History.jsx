@@ -6,18 +6,19 @@ import { timeAgo } from '../../utils/helpers'
 import './History.scss'
 
 function History() {
-  const { chats, deleteChat, clearChats, showToast } = useApp()
+  const { chats, deleteChat, clearChats, showToast, t } = useApp()
+  const h = t.history
   const [query, setQuery] = useState('')
 
   const q = query.trim().toLowerCase()
   const list = [...chats]
     .sort((a, b) => b.updatedAt - a.updatedAt)
-    .filter((c) => !q || c.title.toLowerCase().includes(q) || c.messages.some((m) => m.text.toLowerCase().includes(q)))
+    .filter((c) => !q || (c.title || t.common.newChat).toLowerCase().includes(q) || c.messages.some((m) => m.text.toLowerCase().includes(q)))
 
   function handleClear() {
-    if (window.confirm('Delete all chats? This cannot be undone.')) {
+    if (window.confirm(h.confirm)) {
       clearChats()
-      showToast('History cleared')
+      showToast(h.cleared)
     }
   }
 
@@ -26,13 +27,13 @@ function History() {
       <div className="history-head">
         <div className="page-head">
           <h1>
-            Chat <span className="gradient-text">History</span>
+            {h.title1} <span className="gradient-text">{h.title2}</span>
           </h1>
-          <p>{chats.length ? `${chats.length} conversation${chats.length > 1 ? 's' : ''} saved on this device.` : 'Your conversations will appear here.'}</p>
+          <p>{chats.length ? h.count(chats.length) : h.emptyHint}</p>
         </div>
         {chats.length > 0 && (
           <button className="btn btn-danger btn-sm" onClick={handleClear}>
-            <Trash2 /> Clear all
+            <Trash2 /> {h.clearAll}
           </button>
         )}
       </div>
@@ -40,18 +41,18 @@ function History() {
       {chats.length > 0 && (
         <div className="history-search">
           <Search />
-          <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search in chats..." />
+          <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={h.search} />
         </div>
       )}
 
       {list.length === 0 ? (
         <div className="empty-state glass">
           <HistoryIcon />
-          <h3>{chats.length ? 'No matching chats' : 'No chats yet'}</h3>
-          <p>{chats.length ? 'Try another search.' : 'Start a conversation and it will be saved here.'}</p>
+          <h3>{chats.length ? h.noMatch : h.noChats}</h3>
+          <p>{chats.length ? h.noMatchText : h.noChatsText}</p>
           {!chats.length && (
             <Link to="/chat" state={{ newChat: true }} className="btn btn-primary">
-              <Plus /> Start a chat
+              <Plus /> {h.start}
             </Link>
           )}
         </div>
@@ -66,12 +67,12 @@ function History() {
                     <MessageSquare />
                   </span>
                   <div className="h-meta">
-                    <h3>{chat.title}</h3>
-                    <p>{last ? last.text : 'Empty chat'}</p>
+                    <h3>{chat.title || t.common.newChat}</h3>
+                    <p>{last ? last.text : h.emptyChat}</p>
                   </div>
                   <div className="h-side">
-                    <span className="h-count">{chat.messages.length} msgs</span>
-                    <span className="h-time">{timeAgo(chat.updatedAt)}</span>
+                    <span className="h-count">{h.msgs(chat.messages.length)}</span>
+                    <span className="h-time">{timeAgo(chat.updatedAt, t)}</span>
                   </div>
                   <ChevronRight className="h-arrow" />
                 </Link>
@@ -79,9 +80,9 @@ function History() {
                   className="h-delete"
                   onClick={() => {
                     deleteChat(chat.id)
-                    showToast('Chat deleted')
+                    showToast(h.deleted)
                   }}
-                  aria-label="Delete chat"
+                  aria-label={t.chat.deleteChat}
                 >
                   <Trash2 />
                 </button>

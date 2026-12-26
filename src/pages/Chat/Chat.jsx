@@ -1,26 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Bot, Check, Code2, Copy, Languages, Lightbulb, MessageSquare, PanelLeft, PenLine, Plus, Send, Sparkles, Trash2 } from 'lucide-react'
+import { Bot, Check, Code2, Copy, Languages, Lightbulb, MessageSquare, PanelLeft, PenLine, Plus, Send, Sparkles, Square, Trash2 } from 'lucide-react'
+import Markdown from '../../components/Markdown/Markdown'
 import { useApp } from '../../hooks/useApp'
+import { askAI, checkAI, NotConfiguredError } from '../../utils/aiClient'
 import { getFakeReply } from '../../utils/fakeAI'
 import { initials, makeMessage, timeAgo } from '../../utils/helpers'
 import './Chat.scss'
 
-const SUGGESTIONS = [
-  { icon: Code2, title: 'Explain React hooks', prompt: 'Explain React hooks with simple examples' },
-  { icon: PenLine, title: 'Write a post', prompt: 'Write an Instagram post about my new website' },
-  { icon: Languages, title: 'Translate', prompt: 'Translate "Good morning, how are you?" into Kyrgyz and Russian' },
-  { icon: Lightbulb, title: 'Startup ideas', prompt: 'Give me 5 startup ideas for students' },
-]
+const SUGGESTION_ICONS = [Code2, PenLine, Languages, Lightbulb]
 
-function Message({ sender, text, time, userName, streaming, copied, onCopy }) {
+function Message({ sender, text, time, userName, streaming, copied, onCopy, labels }) {
   const isUser = sender === 'user'
   return (
     <div className={`msg ${isUser ? 'user' : 'ai'}`}>
       <span className="msg-avatar">{isUser ? initials(userName) : <Bot />}</span>
       <div className="msg-body">
         <div className="bubble">
-          {text}
+          {isUser ? text : <Markdown text={text} />}
           {streaming && <span className="cursor" />}
         </div>
         {!streaming && (
@@ -28,7 +25,7 @@ function Message({ sender, text, time, userName, streaming, copied, onCopy }) {
             <span>{time}</span>
             {!isUser && (
               <button className="copy-btn" onClick={onCopy}>
-                {copied ? <Check /> : <Copy />} {copied ? 'Copied' : 'Copy'}
+                {copied ? <Check /> : <Copy />} {copied ? labels.copied : labels.copy}
               </button>
             )}
           </div>
@@ -39,7 +36,8 @@ function Message({ sender, text, time, userName, streaming, copied, onCopy }) {
 }
 
 function Chat() {
-  const { chats, user, settings, createChat, addMessage, deleteChat } = useApp()
+  const { chats, user, settings, createChat, addMessage, deleteChat, t, lang } = useApp()
+  const c = t.chat
   const location = useLocation()
 
   const [activeId, setActiveId] = useState(() => {
@@ -53,11 +51,13 @@ function Chat() {
   const [stream, setStream] = useState(null)
   const [panelOpen, setPanelOpen] = useState(false)
   const [copiedId, setCopiedId] = useState(null)
+  const [aiMode, setAiMode] = useState('unknown') // 'live' | 'demo'
 
   const messagesRef = useRef(null)
   const inputRef = useRef(null)
   const timers = useRef({ timeout: 0, interval: 0 })
   const pending = useRef(null)
+  const abortRef = useRef(null)
 
   const activeChat = chats.find((c) => c.id === activeId) ?? null
   const messages = activeChat?.messages ?? []
@@ -79,14 +79,25 @@ function Chat() {
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`
   }, [input])
 
-  // If the page closes mid-answer, save the full answer instead of losing it.
+  // Is the real AI switched on (API key on the server)?
+  useEffect(() => {
+    const controller = new AbortController()
+    checkAI(controller.signal).then((ready) => {
+      if (!controller.signal.aborted) setAiMode(ready ? 'live' : 'demo')
+    })
+    return () => controller.abort()
+  }, [])
+
+  // If the page closes mid-answer, save what we have instead of losing it.
   useEffect(() => {
     const t = timers.current
     return () => {
       clearTimeout(t.timeout)
       clearInterval(t.interval)
+      abortRef.current?.abort()
       const p = pending.current
-      if (p) addMessage(p.chatId, makeMessage('ai', p.reply))
+      pending.current = null
+      if (p?.reply) addMessage(p.chatId, makeMessage('ai', p.reply))
     }
   }, [addMessage])
 
@@ -94,12 +105,23 @@ function Chat() {
     const p = pending.current
     if (!p) return
     pending.current = null
-    addMessage(p.chatId, makeMessage('ai', p.reply))
+    abortRef.current = null
+    if (p.reply) addMessage(p.chatId, makeMessage('ai', p.reply))
     setStream(null)
     setTypingFor(null)
   }
 
-  function send(textArg) {
+  /** Stop the answer: keep the part already shown. */
+  function stop() {
+    clearTimeout(timers.current.timeout)
+    clearInterval(timers.current.interval)
+    abortRef.current?.abort()
+    const p = pending.current
+    if (p?.demo) p.reply = stream?.chatId === p.chatId ? stream.text : ''
+    finish()
+  }
+
+  async function send(textArg) {
     const text = (textArg ?? input).trim()
     if (!text || busy) return
 
@@ -108,28 +130,74 @@ function Chat() {
       chatId = createChat()
       setActiveId(chatId)
     }
-    addMessage(chatId, makeMessage('user', text))
+    const userMsg = makeMessage('user', text)
+    const history = [...(activeChat?.messages ?? []), userMsg]
+    addMessage(chatId, userMsg)
     setInput('')
     setTypingFor(chatId)
+    const firstName = user?.name?.split(' ')[0]
 
-    const reply = getFakeReply(text, user?.name?.split(' ')[0])
-    pending.current = { chatId, reply }
-
-    timers.current.timeout = setTimeout(() => {
-      if (!settings.streaming) return finish()
-      setTypingFor(null)
-      let i = 0
-      const step = Math.max(1, Math.round(reply.length / 110))
-      timers.current.interval = setInterval(() => {
-        i += step
-        if (i >= reply.length) {
-          clearInterval(timers.current.interval)
+    if (aiMode !== 'demo') {
+      const controller = new AbortController()
+      abortRef.current = controller
+      pending.current = { chatId, reply: '' }
+      try {
+        const reply = await askAI({
+          messages: history,
+          lang,
+          name: firstName,
+          signal: controller.signal,
+          onText: (soFar) => {
+            if (pending.current?.chatId !== chatId) return
+            pending.current.reply = soFar
+            if (!settings.streaming) return // keep the typing dots, show the answer when it is complete
+            setTypingFor(null)
+            setStream({ chatId, text: soFar })
+          },
+        })
+        setAiMode('live')
+        if (pending.current?.chatId === chatId) {
+          pending.current.reply = reply.trim() || c.emptyReply
           finish()
-        } else {
-          setStream({ chatId, text: reply.slice(0, i) })
         }
-      }, 18)
-    }, 700 + Math.min(text.length * 6, 800))
+        return
+      } catch (error) {
+        if (controller.signal.aborted) return
+        if (!(error instanceof NotConfiguredError)) {
+          if (pending.current?.chatId === chatId) {
+            const soFar = pending.current.reply
+            pending.current.reply = soFar ? `${soFar}\n\n⚠️ ${c.error}` : `⚠️ ${c.error}`
+            finish()
+          }
+          return
+        }
+        abortRef.current = null
+        setAiMode('demo')
+      }
+    }
+
+    // Demo answers (no AI key on the server).
+    const reply = getFakeReply(text, firstName, lang)
+    pending.current = { chatId, reply, demo: true }
+
+    timers.current.timeout = setTimeout(
+      () => {
+        if (!settings.streaming) return finish()
+        setTypingFor(null)
+        let i = 0
+        const step = Math.max(1, Math.round(reply.length / 110))
+        timers.current.interval = setInterval(() => {
+          i += step
+          if (i >= reply.length) {
+            clearInterval(timers.current.interval)
+            finish()
+          } else {
+            setStream({ chatId, text: reply.slice(0, i) })
+          }
+        }, 18)
+      },
+      700 + Math.min(text.length * 6, 800),
+    )
   }
 
   function newChat() {
@@ -164,31 +232,31 @@ function Chat() {
     <div className="chat">
       <aside className={`chat-panel glass ${panelOpen ? 'open' : ''}`}>
         <button className="btn btn-primary new-chat" onClick={newChat}>
-          <Plus /> New chat
+          <Plus /> {t.common.newChat}
         </button>
-        <h4>Recent chats</h4>
+        <h4>{c.recent}</h4>
         <div className="chat-list">
-          {sortedChats.length === 0 && <p className="chat-list-empty">No chats yet — say hi! 👋</p>}
-          {sortedChats.map((c) => (
+          {sortedChats.length === 0 && <p className="chat-list-empty">{c.empty}</p>}
+          {sortedChats.map((item) => (
             <div
-              key={c.id}
-              className={`chat-list-item ${c.id === activeId ? 'active' : ''}`}
+              key={item.id}
+              className={`chat-list-item ${item.id === activeId ? 'active' : ''}`}
               onClick={() => {
-                setActiveId(c.id)
+                setActiveId(item.id)
                 setPanelOpen(false)
               }}
             >
               <MessageSquare />
               <div className="meta">
-                <span className="title">{c.title}</span>
-                <span className="time">{timeAgo(c.updatedAt)}</span>
+                <span className="title">{item.title || t.common.newChat}</span>
+                <span className="time">{timeAgo(item.updatedAt, t)}</span>
               </div>
               <button
                 className="del"
-                aria-label="Delete chat"
+                aria-label={c.deleteChat}
                 onClick={(e) => {
                   e.stopPropagation()
-                  handleDelete(c.id)
+                  handleDelete(item.id)
                 }}
               >
                 <Trash2 />
@@ -201,7 +269,7 @@ function Chat() {
 
       <section className="chat-main glass">
         <header className="chat-top">
-          <button className="icon-btn panel-btn" onClick={() => setPanelOpen(true)} aria-label="Show chats">
+          <button className="icon-btn panel-btn" onClick={() => setPanelOpen(true)} aria-label={c.showChats}>
             <PanelLeft />
           </button>
           <div className="chat-title">
@@ -209,14 +277,14 @@ function Chat() {
               <Bot />
             </span>
             <div>
-              <h2>{activeChat?.title ?? 'New chat'}</h2>
+              <h2>{activeChat?.title || t.common.newChat}</h2>
               <p>
-                <span className="online-dot" /> Nexora AI · {typingHere || streamHere ? 'typing…' : 'online'}
+                <span className="online-dot" /> Nexora AI · {typingHere || streamHere ? c.typing : c.online}
               </p>
             </div>
           </div>
           <button className="btn btn-ghost btn-sm" onClick={newChat}>
-            <Plus /> New
+            <Plus /> {t.common.new}
           </button>
         </header>
 
@@ -226,16 +294,19 @@ function Chat() {
               <div className="orb">
                 <Sparkles />
               </div>
-              <h1>How can I help you{user ? `, ${user.name.split(' ')[0]}` : ''}?</h1>
-              <p>Ask anything, or pick one of these to get started.</p>
-              <div className="suggestions stagger">
-                {SUGGESTIONS.map(({ icon: Icon, title, prompt }) => (
-                  <button key={title} className="suggestion" onClick={() => send(prompt)}>
-                    <Icon />
-                    <span>{title}</span>
-                    <small>{prompt}</small>
-                  </button>
-                ))}
+              <h1>{c.help(user?.name.split(' ')[0])}</h1>
+              <p>{c.helpSub}</p>
+              <div className="suggestions stagger" key={lang}>
+                {c.suggestions.map(({ title, prompt }, i) => {
+                  const Icon = SUGGESTION_ICONS[i]
+                  return (
+                    <button key={i} className="suggestion" onClick={() => send(prompt)}>
+                      <Icon />
+                      <span>{title}</span>
+                      <small>{prompt}</small>
+                    </button>
+                  )
+                })}
               </div>
             </div>
           ) : (
@@ -245,8 +316,9 @@ function Chat() {
                   key={m.id}
                   sender={m.sender}
                   text={m.text}
-                  time={timeAgo(m.createdAt)}
-                  userName={user?.name ?? 'You'}
+                  time={timeAgo(m.createdAt, t)}
+                  userName={user?.name ?? c.you}
+                  labels={t.common}
                   copied={copiedId === m.id}
                   onCopy={() => copy(m.id, m.text)}
                 />
@@ -281,15 +353,21 @@ function Chat() {
               rows={1}
               value={input}
               autoFocus
-              placeholder="Message Nexora AI…"
+              placeholder={c.placeholder}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
             />
-            <button type="submit" className="send-btn" disabled={!input.trim() || busy} aria-label="Send">
-              <Send />
-            </button>
+            {busy ? (
+              <button type="button" className="send-btn stop" onClick={stop} aria-label={c.stop} title={c.stop}>
+                <Square />
+              </button>
+            ) : (
+              <button type="submit" className="send-btn" disabled={!input.trim()} aria-label={c.send}>
+                <Send />
+              </button>
+            )}
           </form>
-          <p className="chat-hint">Demo mode — answers are sample replies until a real AI is connected.</p>
+          <p className="chat-hint">{aiMode === 'demo' ? c.hint : c.hintLive}</p>
         </div>
       </section>
     </div>

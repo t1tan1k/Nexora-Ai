@@ -3,34 +3,39 @@ export function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2)
 }
 
-export function timeAgo(ts) {
+export function timeAgo(ts, t) {
   if (!ts) return ''
   const sec = Math.max(0, Date.now() - ts) / 1000
-  if (sec < 60) return 'just now'
+  if (sec < 60) return t.time.justNow
   const min = Math.floor(sec / 60)
-  if (min < 60) return `${min} min ago`
+  if (min < 60) return t.time.min(min)
   const h = Math.floor(min / 60)
-  if (h < 24) return `${h} h ago`
+  if (h < 24) return t.time.hours(h)
   const d = Math.floor(h / 24)
-  if (d === 1) return 'yesterday'
-  if (d < 7) return `${d} days ago`
-  return new Date(ts).toLocaleDateString()
+  if (d === 1) return t.time.yesterday
+  if (d < 7) return t.time.days(d)
+  return new Date(ts).toLocaleDateString(t.locale)
 }
 
+/** 'night' | 'morning' | 'afternoon' | 'evening' */
 export function getGreeting() {
   const h = new Date().getHours()
-  if (h < 5) return 'Good night'
-  if (h < 12) return 'Good morning'
-  if (h < 18) return 'Good afternoon'
-  return 'Good evening'
+  if (h < 5) return 'night'
+  if (h < 12) return 'morning'
+  if (h < 18) return 'afternoon'
+  return 'evening'
 }
 
-export function todayLabel() {
-  return new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+export function todayLabel(locale) {
+  return new Date().toLocaleDateString(locale, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  })
 }
 
 /** Messages per day for the last 7 days (oldest first). */
-export function messagesByDay(chats) {
+export function messagesByDay(chats, locale) {
   const days = []
   const start = new Date()
   start.setHours(0, 0, 0, 0)
@@ -40,7 +45,7 @@ export function messagesByDay(chats) {
     days.push({
       from: d.getTime(),
       to: d.getTime() + 86400000,
-      label: d.toLocaleDateString('en-US', { weekday: 'short' }),
+      label: d.toLocaleDateString(locale, { weekday: 'short' }),
       count: 0,
       today: i === 0,
     })
@@ -67,7 +72,10 @@ export function initials(name = '') {
 }
 
 export function nameFromEmail(email) {
-  const local = email.split('@')[0].replace(/[._-]+/g, ' ').trim()
+  const local = email
+    .split('@')[0]
+    .replace(/[._-]+/g, ' ')
+    .trim()
   return local ? local.replace(/\b\w/g, (c) => c.toUpperCase()) : 'User'
 }
 

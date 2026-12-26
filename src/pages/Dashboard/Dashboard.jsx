@@ -1,18 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRight,
-  Bot,
-  CalendarDays,
-  CreditCard,
-  Lightbulb,
-  MessageSquare,
-  Plus,
-  Send,
-  Sparkles,
-  Star,
-  Wand2,
-} from 'lucide-react'
+import { ArrowRight, Bot, CalendarDays, CreditCard, Lightbulb, MessageSquare, Plus, Send, Sparkles, Star, Wand2 } from 'lucide-react'
 import { useApp } from '../../hooks/useApp'
 import CountUp from '../../components/CountUp/CountUp'
 import { TOOLS } from '../../data/tools'
@@ -20,27 +8,52 @@ import { getGreeting, messagesByDay, timeAgo, todayLabel } from '../../utils/hel
 import './Dashboard.scss'
 
 const QUICK = [
-  { to: '/chat', state: { newChat: true }, icon: Plus, title: 'New chat', text: 'Start a new conversation' },
-  { to: '/tools', icon: Wand2, title: 'Explore tools', text: 'Ready-made AI prompts' },
-  { to: '/tools', state: { saved: true }, icon: Star, title: 'Saved tools', text: 'Your favourite tools' },
-  { to: '/pricing', icon: CreditCard, title: 'Upgrade', text: 'Unlock everything' },
+  { to: '/chat', state: { newChat: true }, icon: Plus },
+  { to: '/tools', icon: Wand2 },
+  { to: '/tools', state: { saved: true }, icon: Star },
+  { to: '/pricing', icon: CreditCard },
 ]
 
 function Dashboard() {
-  const { user, chats, favorites } = useApp()
-  const name = user?.name?.split(' ')[0] ?? 'Guest'
+  const { user, chats, favorites, t } = useApp()
+  const d = t.dash
+  const name = user?.name?.split(' ')[0] ?? d.guest
 
   const sent = chats.reduce((s, c) => s + c.messages.filter((m) => m.sender === 'user').length, 0)
   const replies = chats.reduce((s, c) => s + c.messages.filter((m) => m.sender === 'ai').length, 0)
-  const week = useMemo(() => messagesByDay(chats), [chats])
-  const max = Math.max(1, ...week.map((d) => d.count))
+  const week = useMemo(() => messagesByDay(chats, t.locale), [chats, t.locale])
+  const max = Math.max(1, ...week.map((day) => day.count))
   const recent = [...chats].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 4)
 
   const stats = [
-    { label: 'Total chats', value: chats.length, sub: 'All conversations', icon: MessageSquare, color: '#8b5cf6' },
-    { label: 'Messages sent', value: sent, sub: 'Your questions', icon: Send, color: '#22d3ee' },
-    { label: 'AI replies', value: replies, sub: 'Answers received', icon: Bot, color: '#ec4899' },
-    { label: 'Saved tools', value: favorites.length, sub: `of ${TOOLS.length} tools`, icon: Star, color: '#f59e0b' },
+    {
+      label: d.stats.chats,
+      value: chats.length,
+      sub: d.stats.chatsSub,
+      icon: MessageSquare,
+      color: '#8b5cf6',
+    },
+    {
+      label: d.stats.sent,
+      value: sent,
+      sub: d.stats.sentSub,
+      icon: Send,
+      color: '#22d3ee',
+    },
+    {
+      label: d.stats.replies,
+      value: replies,
+      sub: d.stats.repliesSub,
+      icon: Bot,
+      color: '#ec4899',
+    },
+    {
+      label: d.stats.saved,
+      value: favorites.length,
+      sub: d.stats.savedSub(TOOLS.length),
+      icon: Star,
+      color: '#f59e0b',
+    },
   ]
 
   return (
@@ -48,21 +61,21 @@ function Dashboard() {
       <div className="dash-hero">
         <div>
           <p className="date">
-            <CalendarDays /> {todayLabel()}
+            <CalendarDays /> {todayLabel(t.locale)}
           </p>
           <h1>
-            {getGreeting()}, <span className="gradient-text">{name}</span> <span className="wave">👋</span>
+            {d.greet[getGreeting()]}, <span className="gradient-text">{name}</span> <span className="wave">👋</span>
           </h1>
-          <p className="sub">Your AI workspace at a glance.</p>
+          <p className="sub">{d.sub}</p>
         </div>
         <Link to="/chat" state={{ newChat: true }} className="btn btn-primary">
-          <Sparkles /> Ask Nexora AI
+          <Sparkles /> {d.ask}
         </Link>
       </div>
 
       <div className="stats-grid stagger">
-        {stats.map(({ label, value, sub, icon: Icon, color }) => (
-          <div className="stat-card glass" key={label} style={{ '--accent': color }}>
+        {stats.map(({ label, value, sub, icon: Icon, color }, i) => (
+          <div className="stat-card glass" key={i} style={{ '--accent': color }}>
             <div className="stat-top">
               {label}
               <span className="stat-icon">
@@ -80,16 +93,22 @@ function Dashboard() {
       <div className="dash-grid">
         <section className="panel glass">
           <div className="panel-head">
-            <h2>Activity this week</h2>
-            <span className="panel-note">{week.reduce((s, d) => s + d.count, 0)} messages</span>
+            <h2>{d.activity}</h2>
+            <span className="panel-note">{d.messages(week.reduce((s, day) => s + day.count, 0))}</span>
           </div>
           <div className="week-chart">
-            {week.map((d, i) => (
-              <div className={`bar-col ${d.today ? 'today' : ''}`} key={d.from}>
-                <div className="bar-track" data-count={d.count}>
-                  <div className="bar" style={{ height: `${(d.count / max) * 100}%`, animationDelay: `${i * 70}ms` }} />
+            {week.map((day, i) => (
+              <div className={`bar-col ${day.today ? 'today' : ''}`} key={day.from}>
+                <div className="bar-track" data-count={day.count}>
+                  <div
+                    className="bar"
+                    style={{
+                      height: `${(day.count / max) * 100}%`,
+                      animationDelay: `${i * 70}ms`,
+                    }}
+                  />
                 </div>
-                <span className="bar-label">{d.label}</span>
+                <span className="bar-label">{day.label}</span>
               </div>
             ))}
           </div>
@@ -97,16 +116,16 @@ function Dashboard() {
 
         <section className="panel glass">
           <div className="panel-head">
-            <h2>Quick actions</h2>
+            <h2>{d.quick}</h2>
           </div>
           <div className="quick-list">
-            {QUICK.map(({ to, state, icon: Icon, title, text }) => (
-              <Link key={title} to={to} state={state} className="quick-card">
+            {QUICK.map(({ to, state, icon: Icon }, i) => (
+              <Link key={i} to={to} state={state} className="quick-card">
                 <span className="q-icon">
                   <Icon />
                 </span>
-                <h3>{title}</h3>
-                <p>{text}</p>
+                <h3>{d.quickItems[i].title}</h3>
+                <p>{d.quickItems[i].text}</p>
               </Link>
             ))}
           </div>
@@ -114,20 +133,20 @@ function Dashboard() {
 
         <section className="panel glass">
           <div className="panel-head">
-            <h2>Recent chats</h2>
+            <h2>{d.recent}</h2>
             {chats.length > 0 && (
               <Link to="/history">
-                View all <ArrowRight />
+                {d.viewAll} <ArrowRight />
               </Link>
             )}
           </div>
           {recent.length === 0 ? (
             <div className="empty-state small">
               <MessageSquare />
-              <h3>No chats yet</h3>
-              <p>Your conversations will show up here.</p>
+              <h3>{d.noChats}</h3>
+              <p>{d.noChatsText}</p>
               <Link to="/chat" state={{ newChat: true }} className="btn btn-primary btn-sm">
-                <Plus /> Start chatting
+                <Plus /> {d.startChatting}
               </Link>
             </div>
           ) : (
@@ -138,10 +157,10 @@ function Dashboard() {
                     <MessageSquare />
                   </span>
                   <div className="r-meta">
-                    <h3>{c.title}</h3>
-                    <p>{c.messages.length} messages</p>
+                    <h3>{c.title || t.common.newChat}</h3>
+                    <p>{t.history.msgs(c.messages.length)}</p>
                   </div>
-                  <span className="r-time">{timeAgo(c.updatedAt)}</span>
+                  <span className="r-time">{timeAgo(c.updatedAt, t)}</span>
                 </Link>
               ))}
             </div>
@@ -151,10 +170,10 @@ function Dashboard() {
         <section className="panel glass tip-card">
           <div className="tip-glow" />
           <Lightbulb className="tip-icon" />
-          <h2>Pro tip</h2>
-          <p>Start from a ready-made tool — it fills in a good prompt for you, so you only add the details.</p>
+          <h2>{d.tipTitle}</h2>
+          <p>{d.tipText}</p>
           <Link to="/tools" className="btn btn-ghost btn-sm">
-            Open tools <ArrowRight />
+            {d.openTools} <ArrowRight />
           </Link>
         </section>
       </div>

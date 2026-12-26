@@ -12,6 +12,8 @@
   font-family: "Space Grotesk", sans-serif;
   font-weight: 700;
   font-size: 20px;
+  flex-shrink: 0;
+  white-space: nowrap;
 
   .logo-icon {
     width: 38px;
@@ -57,9 +59,12 @@
     display: flex;
     align-items: center;
     gap: 30px;
+    margin-left: auto;
+    padding-left: 24px;
 
     > a {
       position: relative;
+      white-space: nowrap;
       font-size: 15px;
       color: var(--text-gray);
       transition: color 0.25s;
@@ -92,6 +97,13 @@
   .home-links-auth {
     display: flex;
     gap: 10px;
+  }
+
+  .home-nav-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 20px;
   }
 
   .home-menu {
@@ -645,6 +657,16 @@
 }
 
 /* ---------- Responsive ---------- */
+@media (min-width: 769px) and (max-width: 1180px) {
+  .home-nav .home-links {
+    gap: 18px;
+
+    > a {
+      font-size: 14px;
+    }
+  }
+}
+
 @media (max-width: 1024px) {
   .hero {
     grid-template-columns: 1fr;

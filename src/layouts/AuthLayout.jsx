@@ -1,10 +1,14 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Bot, BrainCircuit, Sparkles } from 'lucide-react'
+import { ArrowLeft, Bot, Sparkles } from 'lucide-react'
+import LogoMark from '../components/Logo/LogoMark'
 import Background from '../components/Background/Background'
+import LangSwitch from '../components/LangSwitch/LangSwitch'
+import { useApp } from '../hooks/useApp'
 import '../pages/Auth/Auth.scss'
 
 function AuthLayout() {
   const location = useLocation()
+  const { t, lang } = useApp()
 
   return (
     <div className="auth-layout">
@@ -13,28 +17,28 @@ function AuthLayout() {
       <aside className="auth-visual">
         <Link to="/" className="auth-logo">
           <span className="logo-icon">
-            <BrainCircuit />
+            <LogoMark />
           </span>
           <span>
             Nexora <span className="gradient-text">AI</span>
           </span>
         </Link>
 
-        <div className="auth-visual-body">
+        <div className="auth-visual-body" key={lang}>
           <h2>
-            Think faster.
+            {t.auth.visualTitle1}
             <br />
-            <span className="gradient-text">Create smarter.</span>
+            <span className="gradient-text">{t.auth.visualTitle2}</span>
           </h2>
-          <p>Your personal AI workspace for code, writing, translation and learning.</p>
+          <p>{t.auth.visualText}</p>
 
           <div className="floating-bubbles">
             <div className="fb fb-1">
-              <Bot /> How can I help you today?
+              <Bot /> {t.auth.bubble1}
             </div>
-            <div className="fb fb-2">Explain React hooks 🧠</div>
+            <div className="fb fb-2">{t.auth.bubble2}</div>
             <div className="fb fb-3">
-              <Sparkles /> Here are 5 fresh ideas…
+              <Sparkles /> {t.auth.bubble3}
             </div>
           </div>
         </div>
@@ -43,6 +47,12 @@ function AuthLayout() {
       </aside>
 
       <main className="auth-main">
+        <div className="auth-top">
+          <Link to="/" className="auth-back">
+            <ArrowLeft /> {t.auth.backHome}
+          </Link>
+          <LangSwitch />
+        </div>
         <div className="auth-card glass page" key={location.pathname}>
           <Outlet />
         </div>

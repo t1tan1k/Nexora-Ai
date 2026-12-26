@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Bell, Database, Download, MessageSquare, Moon, Palette, RotateCcw, Sun, Trash2, UserRound } from 'lucide-react'
+import { Bell, Database, Download, Globe, MessageSquare, Moon, Palette, RotateCcw, Sun, Trash2, UserRound } from 'lucide-react'
 import { useApp } from '../../hooks/useApp'
 import { ACCENTS } from '../../data/accents'
+import { LANGS } from '../../i18n'
 import './Settings.scss'
 
 function Toggle({ on, onChange, label }) {
@@ -9,15 +10,18 @@ function Toggle({ on, onChange, label }) {
 }
 
 function Settings() {
-  const { theme, setTheme, settings, updateSettings, resetSettings, chats, clearChats, user, showToast } = useApp()
+  const { theme, setTheme, settings, updateSettings, resetSettings, chats, clearChats, user, showToast, t, lang, setLang } = useApp()
+  const s = t.settings
 
   function change(patch) {
     updateSettings(patch)
-    showToast('Settings saved')
+    showToast(s.saved)
   }
 
   function exportChats() {
-    const blob = new Blob([JSON.stringify(chats, null, 2)], { type: 'application/json' })
+    const blob = new Blob([JSON.stringify(chats, null, 2)], {
+      type: 'application/json',
+    })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -27,31 +31,31 @@ function Settings() {
   }
 
   function handleClear() {
-    if (window.confirm('Delete all chats? This cannot be undone.')) {
+    if (window.confirm(t.history.confirm)) {
       clearChats()
-      showToast('History cleared')
+      showToast(t.history.cleared)
     }
   }
 
   return (
     <div className="settings">
       <div className="page-head">
-        <h1>Settings</h1>
-        <p>Make Nexora AI look and work the way you like.</p>
+        <h1>{s.title}</h1>
+        <p>{s.sub}</p>
       </div>
 
       <div className="settings-grid stagger">
         <section className="settings-card glass">
           <h2>
-            <Palette /> Appearance
+            <Palette /> {s.appearance}
           </h2>
 
-          <p className="label">Theme</p>
+          <p className="label">{s.theme}</p>
           <div className="theme-options">
             {[
-              { id: 'dark', label: 'Dark', icon: Moon },
-              { id: 'light', label: 'Light', icon: Sun },
-            ].map(({ id, label, icon: Icon }) => (
+              { id: 'dark', icon: Moon },
+              { id: 'light', icon: Sun },
+            ].map(({ id, icon: Icon }) => (
               <button key={id} className={`theme-option ${id} ${theme === id ? 'active' : ''}`} onClick={() => setTheme(id)}>
                 <span className="preview">
                   <span />
@@ -59,22 +63,24 @@ function Settings() {
                   <span />
                 </span>
                 <span className="theme-name">
-                  <Icon /> {label}
+                  <Icon /> {s[id]}
                 </span>
               </button>
             ))}
           </div>
 
-          <p className="label">Accent color</p>
+          <p className="label">{s.accent}</p>
           <div className="accents">
             {Object.entries(ACCENTS).map(([id, a]) => (
               <button
                 key={id}
                 className={`accent ${settings.accent === id ? 'active' : ''}`}
-                style={{ background: `linear-gradient(135deg, ${a.primary}, ${a.secondary})` }}
+                style={{
+                  background: `linear-gradient(135deg, ${a.primary}, ${a.secondary})`,
+                }}
                 onClick={() => change({ accent: id })}
-                title={a.name}
-                aria-label={a.name}
+                title={s.accents[id]}
+                aria-label={s.accents[id]}
               />
             ))}
           </div>
@@ -82,40 +88,56 @@ function Settings() {
 
         <section className="settings-card glass">
           <h2>
-            <MessageSquare /> Chat
+            <Globe /> {s.language}
           </h2>
-          <div className="setting-row">
-            <div>
-              <h3>Typing animation</h3>
-              <p>Show AI answers letter by letter.</p>
-            </div>
-            <Toggle label="Typing animation" on={settings.streaming} onChange={(v) => change({ streaming: v })} />
-          </div>
-          <div className="setting-row">
-            <div>
-              <h3>Send with Enter</h3>
-              <p>Shift + Enter adds a new line.</p>
-            </div>
-            <Toggle label="Send with Enter" on={settings.enterToSend} onChange={(v) => change({ enterToSend: v })} />
+          <p className="card-text">{s.languageText}</p>
+          <div className="lang-options">
+            {LANGS.map((l) => (
+              <button key={l.code} className={`lang-option ${lang === l.code ? 'active' : ''}`} onClick={() => setLang(l.code)}>
+                <span className="flag">{l.flag}</span>
+                <span className="lang-name">{l.label}</span>
+                <span className="lang-code">{l.short}</span>
+              </button>
+            ))}
           </div>
         </section>
 
         <section className="settings-card glass">
           <h2>
-            <Bell /> Notifications
+            <MessageSquare /> {s.chat}
           </h2>
           <div className="setting-row">
             <div>
-              <h3>Notification badge</h3>
-              <p>Show the red dot on the bell icon.</p>
+              <h3>{s.streaming}</h3>
+              <p>{s.streamingText}</p>
             </div>
-            <Toggle label="Notification badge" on={settings.notifications} onChange={(v) => change({ notifications: v })} />
+            <Toggle label={s.streaming} on={settings.streaming} onChange={(v) => change({ streaming: v })} />
+          </div>
+          <div className="setting-row">
+            <div>
+              <h3>{s.enter}</h3>
+              <p>{s.enterText}</p>
+            </div>
+            <Toggle label={s.enter} on={settings.enterToSend} onChange={(v) => change({ enterToSend: v })} />
           </div>
         </section>
 
         <section className="settings-card glass">
           <h2>
-            <UserRound /> Account
+            <Bell /> {s.notifications}
+          </h2>
+          <div className="setting-row">
+            <div>
+              <h3>{s.badge}</h3>
+              <p>{s.badgeText}</p>
+            </div>
+            <Toggle label={s.badge} on={settings.notifications} onChange={(v) => change({ notifications: v })} />
+          </div>
+        </section>
+
+        <section className="settings-card glass wide">
+          <h2>
+            <UserRound /> {s.account}
           </h2>
           {user ? (
             <div className="setting-row">
@@ -124,17 +146,17 @@ function Settings() {
                 <p>{user.email}</p>
               </div>
               <Link to="/profile" className="btn btn-ghost btn-sm">
-                Edit profile
+                {s.editProfile}
               </Link>
             </div>
           ) : (
             <div className="setting-row">
               <div>
-                <h3>You are not signed in</h3>
-                <p>Sign in to personalise your workspace.</p>
+                <h3>{s.notSignedIn}</h3>
+                <p>{s.notSignedText}</p>
               </div>
               <Link to="/login" className="btn btn-primary btn-sm">
-                Sign in
+                {t.common.signIn}
               </Link>
             </div>
           )}
@@ -142,39 +164,39 @@ function Settings() {
 
         <section className="settings-card glass wide">
           <h2>
-            <Database /> Data
+            <Database /> {s.data}
           </h2>
           <div className="setting-row">
             <div>
-              <h3>Export chats</h3>
-              <p>Download all {chats.length} chats as a JSON file.</p>
+              <h3>{s.exportTitle}</h3>
+              <p>{s.exportText(chats.length)}</p>
             </div>
             <button className="btn btn-ghost btn-sm" onClick={exportChats} disabled={!chats.length}>
-              <Download /> Export
+              <Download /> {s.exportBtn}
             </button>
           </div>
           <div className="setting-row">
             <div>
-              <h3>Reset settings</h3>
-              <p>Go back to the default theme and options.</p>
+              <h3>{s.resetTitle}</h3>
+              <p>{s.resetText}</p>
             </div>
             <button
               className="btn btn-ghost btn-sm"
               onClick={() => {
                 resetSettings()
-                showToast('Settings reset')
+                showToast(s.resetDone)
               }}
             >
-              <RotateCcw /> Reset
+              <RotateCcw /> {s.resetBtn}
             </button>
           </div>
           <div className="setting-row">
             <div>
-              <h3>Delete chat history</h3>
-              <p>Removes every chat from this device.</p>
+              <h3>{s.deleteTitle}</h3>
+              <p>{s.deleteText}</p>
             </div>
             <button className="btn btn-danger btn-sm" onClick={handleClear} disabled={!chats.length}>
-              <Trash2 /> Delete
+              <Trash2 /> {s.deleteBtn}
             </button>
           </div>
         </section>

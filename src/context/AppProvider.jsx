@@ -3,6 +3,7 @@ import { CheckCircle2 } from 'lucide-react'
 import { AppContext } from './AppContext'
 import { ACCENTS, hexToRgba } from '../data/accents'
 import { nameFromEmail, uid } from '../utils/helpers'
+import { DICTS, LANGS, detectLang } from '../i18n'
 
 const DEFAULT_SETTINGS = {
   accent: 'violet',
@@ -44,7 +45,11 @@ export function AppProvider({ children }) {
   const [settings, setSettings] = usePersistentState('nexora:settings', DEFAULT_SETTINGS)
   const [chats, setChats] = usePersistentState('nexora:chats', [])
   const [favorites, setFavorites] = usePersistentState('nexora:favorites', [])
+  const [lang, setLangState] = usePersistentState('nexora:lang', detectLang())
   const [toasts, setToasts] = useState([])
+
+  const t = DICTS[lang] ?? DICTS.en
+  const setLang = useCallback((code) => DICTS[code] && setLangState(code), [setLangState])
 
   const user = signedIn ? profile : null
 
@@ -52,6 +57,10 @@ export function AppProvider({ children }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
   }, [theme])
+
+  useEffect(() => {
+    document.documentElement.lang = LANGS.find((l) => l.code === lang)?.html ?? 'en'
+  }, [lang])
 
   useEffect(() => {
     const accent = ACCENTS[settings.accent] ?? ACCENTS.violet
@@ -72,7 +81,12 @@ export function AppProvider({ children }) {
       setProfile((prev) =>
         prev && prev.email === email
           ? { ...prev, name: name || prev.name }
-          : { name: name || nameFromEmail(email), email, bio: '', joinedAt: Date.now() },
+          : {
+              name: name || nameFromEmail(email),
+              email,
+              bio: '',
+              joinedAt: Date.now(),
+            },
       )
       setSignedIn(true)
     },
@@ -94,7 +108,13 @@ export function AppProvider({ children }) {
 
   const createChat = useCallback(() => {
     const now = Date.now()
-    const chat = { id: uid(), title: 'New chat', messages: [], createdAt: now, updatedAt: now }
+    const chat = {
+      id: uid(),
+      title: '',
+      messages: [],
+      createdAt: now,
+      updatedAt: now,
+    }
     setChats((prev) => [chat, ...prev])
     return chat.id
   }, [setChats])
@@ -120,15 +140,15 @@ export function AppProvider({ children }) {
   const deleteChat = useCallback((id) => setChats((prev) => prev.filter((c) => c.id !== id)), [setChats])
   const clearChats = useCallback(() => setChats([]), [setChats])
 
-  const toggleFavorite = useCallback(
-    (toolId) => setFavorites((f) => (f.includes(toolId) ? f.filter((x) => x !== toolId) : [...f, toolId])),
-    [setFavorites],
-  )
+  const toggleFavorite = useCallback((toolId) => setFavorites((f) => (f.includes(toolId) ? f.filter((x) => x !== toolId) : [...f, toolId])), [setFavorites])
 
   const value = useMemo(
     () => ({
       user,
       profile,
+      lang,
+      setLang,
+      t,
       theme,
       settings,
       chats,
@@ -147,8 +167,30 @@ export function AppProvider({ children }) {
       toggleFavorite,
       showToast,
     }),
-    [user, profile, theme, settings, chats, favorites, login, logout, updateProfile, toggleTheme, setTheme,
-      updateSettings, resetSettings, createChat, addMessage, deleteChat, clearChats, toggleFavorite, showToast],
+    [
+      user,
+      profile,
+      lang,
+      setLang,
+      t,
+      theme,
+      settings,
+      chats,
+      favorites,
+      login,
+      logout,
+      updateProfile,
+      toggleTheme,
+      setTheme,
+      updateSettings,
+      resetSettings,
+      createChat,
+      addMessage,
+      deleteChat,
+      clearChats,
+      toggleFavorite,
+      showToast,
+    ],
   )
 
   return (
