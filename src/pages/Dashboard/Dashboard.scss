@@ -1,0 +1,299 @@
+@import "../../styles/variables";
+
+.dashboard {
+    h1 {
+        font-size: 30px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+        color: $primary;
+    }
+
+    p {
+    font-size: 15px;
+    font-weight: bold;
+    color: $text-gray;
+    }
+
+    .dashboard-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-top: 50px;
+
+        .start-card {
+            width: 100%;
+            height: 150px;
+            background: $bg-card;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid $border-color;
+            transition: all 0.3s ease;
+
+            &:hover {
+                transform: translateY(-5px);
+                border-color: #8B5CF6;
+                box-shadow: 0 5px 20px rgba(139, 92, 246, 0.15);
+            }
+
+            h3 {
+                color: $text-gray;
+                font-weight: 500;
+                font-size: 15px;
+                
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            svg {
+                width: 45px;
+                height: 45px;
+                padding: 8px;
+                border: 1px solid $border-color;
+                background: $border-color;
+                border-radius: 8px;
+                transition: all 0.3s ease;
+            }
+
+            &:hover svg {
+                color: #8B5CF6;
+                transform: scale(1.1);
+            }
+
+            h2 {
+                color: $text-white;
+                font-weight: bold;
+                font-size: 28px;
+                margin-bottom: 10px;
+            }
+            p {
+                color: $text-gray;
+                font-weight: 400;
+                font-size: 13px;
+            }
+        }
+    }
+
+    .recent-activity {
+    margin-top: 40px;
+    background: $bg-card;
+    border: 1px solid $border-color;
+    border-radius: 15px;
+    padding: 25px;
+
+    h2 {
+        color: $text-white;
+        font-size: 20px;
+        margin-bottom: 20px;
+    }
+
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            border: 1px solid $border-color;
+            border-radius: 10px;
+            transition: 0.3s ease;
+
+            &:hover {
+                background: $bg-dark;
+                transform: translateX(5px);
+            }
+
+            h3 {
+                color: $text-white;
+                font-size: 15px;
+                font-weight: 500;
+            }
+
+            p {
+                color: $text-gray;
+                font-size: 13px;
+                font-weight: 400;
+            }
+        }
+    }
+  }  
+
+  .quick-actions {
+    margin-top: 40px;
+    border: 1px solid $border-color;
+    border-radius: 15px;
+    height: auto;
+    padding: 20px;
+    width: 100%;
+
+    h2 {
+        font-size: 22px;
+        color: $text-white;
+        margin-bottom: 20px;
+    }
+
+    .quick-actions-list {
+        height: auto;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+
+        .quick-action-card {
+        background: #000;
+        border: 1px solid $border-color;
+        border-radius: 15px;
+        padding: 20px;
+        height: auto;
+        width: 100%;
+        transition: all 0.5s ease;
+
+        &:hover {
+            transform: translateY(-5px);
+            border: 1px solid $primary;
+        }
+
+        h3 {
+            font-size: 20px;
+            color: $text-white;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+      }
+    }
+  }
+
+  .recent-chats {
+    margin-top: 40px;
+    height: auto;
+
+    h2 {
+        color: $text-white;
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 30px;
+    }
+
+    .chats-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+
+        .chat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: $primary;
+            min-height: 55px;
+            border-radius: 10px;
+            padding: 10px 20px;
+            border: 1px solid $border-color;
+            transition: all 0.3s ease;
+
+            &:hover {
+                transform: translateX(5px);
+                background: $bg-card;
+                border-color: $primary;
+            }
+
+            h3 {
+                color: $text-white;
+                font-size: 14px;
+                font-weight: 500;
+            }
+
+            p {
+                color: $text-gray;
+                font-size: 12px;
+            } 
+        }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+    .dashboard {
+        .dashboard-cards {
+            grid-template-columns: repeat(2, 1fr);
+    }
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard {
+        .dashboard-cards {
+            width: 100%;
+            height: auto;
+        grid-template-columns: 1fr;
+
+        .start-card {
+            width: 100%;
+            height: auto;
+            flex-wrap: wrap;
+            }
+        }
+    
+        .recent-activity  {
+            .activity-item {
+                padding: 10px;
+
+
+            h3 { 
+                font-size: 5px ;
+            }
+
+            p {
+                font-size: 11px ;
+                }
+            }
+
+        }
+
+        .quick-actions {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    .quick-actions-list {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        gap: 10px;
+
+        .quick-action-card {
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            height: auto;
+            min-height: 100px;
+
+            h3 {
+                font-size: 16px;
+            }
+
+            p {
+                font-size: 13px;
+            }
+        }
+    }
+}
+
+        .chat-item {
+             padding: 10px;
+        }
+        
+        h1  {
+                font-size: 24px;
+            }
+    }
+
+}

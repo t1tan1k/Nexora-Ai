@@ -1,0 +1,122 @@
+@import "../../styles/variables";
+
+.sidebar {
+    width: 250px;
+    height: 100hv;
+    background: $bg-card;
+    padding: 20px;
+    border-right: 1px solid $border-color;
+    display: flex;
+    flex-direction: column;
+
+    .sidebar-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom:40px;
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: $primary;
+            color: $text-white;
+            padding: 9px;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: $text-white;
+
+            span {
+                color: $primary;
+            }
+        }
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+
+        a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: $text-gray;
+            padding: 12px;
+            border-radius: $radius;
+            transition: 0.3s;
+
+            svg {
+                width: 20px;
+                height: 20px;
+                flex-shrink: 0;
+            }
+
+            &:hover {
+                background: $primary;
+                color: $text-white;
+            }
+        }
+
+        .active {
+            background: $primary;
+            color: $text-white;
+        }
+    }
+
+    .sidebar-bottom {
+        display: flex;
+        flex-direction: column;
+        margin-top: auto;
+        gap: 10px;
+
+        a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: $text-gray;
+            padding: 12px;
+            border-radius: $radius;
+            transition: 0.3s;
+
+            &:hover {
+                background: $primary;
+                color: $text-white;
+            }
+        }
+
+        svg {
+                width: 20px;
+                height: 20px;
+                flex-shrink: 0;
+            }
+
+        .active {
+                 background: $primary;
+                 color: $text-white;
+        }
+
+            .logout-btn {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px;
+                color: $text-gray;
+                border-radius: $radius;
+                transition: 0.3s;
+                border: none;
+                background: none;
+
+                &:hover {
+                    background: $primary;
+                    color: $text-white;
+                }
+            }
+        
+    }
+}
