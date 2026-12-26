@@ -1,16 +1,32 @@
-# React + Vite
+# Nexora AI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+AI workspace UI built with React 19, Vite and SCSS.
 
-Currently, two official plugins are available:
+## Pages
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Route | Page |
+| --- | --- |
+| `/` | Landing page (particle network hero, features, steps) |
+| `/login`, `/signup` | Auth pages (demo mode — no backend yet) |
+| `/dashboard` | Stats, weekly activity chart, quick actions, recent chats |
+| `/chat` | Chat with saved history, typing animation, suggestions |
+| `/tools` | 12 AI tools with categories, search and favourites |
+| `/history` | All chats with search and delete |
+| `/pricing` | Plans with monthly/yearly toggle and FAQ |
+| `/settings` | Dark/light theme, accent color, chat options, data export |
+| `/profile` | Profile card, stats and edit form |
+| `*` | 404 page |
 
-## React Compiler
+Chats, profile and settings are saved in `localStorage`. AI answers come from
+`src/utils/fakeAI.js` until a real AI backend is connected.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Scripts
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+`vercel.json` rewrites every path to `index.html`, so routes like `/chat` work on refresh.

@@ -1,33 +1,95 @@
-import { BrainCircuit,UserRound } from "lucide-react"
-import { LayoutDashboard,LogOut } from "lucide-react"
-import { MessageCircle } from "lucide-react"
-import { Sparkles } from "lucide-react"
-import { History } from "lucide-react"
-import { CreditCard } from "lucide-react"
-import { Settings } from "lucide-react"
-import { NavLink } from "react-router-dom"
-import "./Sidebar.scss"
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import {
+  BrainCircuit,
+  CreditCard,
+  History,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  MessageCircle,
+  Rocket,
+  Settings,
+  Sparkles,
+  UserRound,
+  X,
+} from 'lucide-react'
+import { useApp } from '../../hooks/useApp'
+import './Sidebar.scss'
 
-function Sidebar() {
+const NAV = [
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/chat', icon: MessageCircle, label: 'Chat' },
+  { to: '/tools', icon: Sparkles, label: 'Tools' },
+  { to: '/history', icon: History, label: 'History', badge: 'chats' },
+  { to: '/pricing', icon: CreditCard, label: 'Pricing' },
+  { to: '/settings', icon: Settings, label: 'Settings' },
+]
+
+function Sidebar({ open, onClose }) {
+  const { user, chats, logout, showToast } = useApp()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    onClose()
+    showToast('You have signed out')
+    navigate('/login')
+  }
+
   return (
-    <div className="sidebar">
-       <div className="sidebar-logo">
-        <BrainCircuit className="logo-icon"/>
-        <h2>Nexora <span>AI</span></h2>
-      </div>
-      <nav className="sidebar-nav">
-        <NavLink to="/dashboard"><LayoutDashboard /> Dashboard</NavLink>
-        <NavLink to="/chat"><MessageCircle/> Chat</NavLink>
-        <NavLink to="/tools"><Sparkles/> Tools</NavLink>
-        <NavLink to="/history"><History/> History</NavLink>
-        <NavLink to="/pricing"><CreditCard/> Pricing</NavLink>
-        <NavLink to="/settings"><Settings/> Settings</NavLink>
-      </nav>
-      <div className="sidebar-bottom">
-        <NavLink to="/profile"><UserRound/> Profile</NavLink>
-        <button className="logout-btn"><LogOut/>Logout</button>
-      </div>
-    </div>
+    <>
+      {open && <div className="sidebar-overlay" onClick={onClose} />}
+
+      <aside className={`sidebar ${open ? 'open' : ''}`}>
+        <div className="sidebar-logo">
+          <Link to="/" className="logo-link" onClick={onClose}>
+            <span className="logo-icon">
+              <BrainCircuit />
+            </span>
+            <h2>
+              Nexora <span className="gradient-text">AI</span>
+            </h2>
+          </Link>
+          <button className="icon-btn sidebar-close" onClick={onClose} aria-label="Close menu">
+            <X />
+          </button>
+        </div>
+
+        <p className="nav-label">Menu</p>
+        <nav className="sidebar-nav">
+          {NAV.map(({ to, icon: Icon, label, badge }) => (
+            <NavLink key={to} to={to} className="nav-link" onClick={onClose}>
+              <Icon /> {label}
+              {badge === 'chats' && chats.length > 0 && <span className="badge">{chats.length}</span>}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="upgrade-card">
+          <Rocket className="upgrade-icon" />
+          <h4>Upgrade to Pro</h4>
+          <p>Unlimited chats and all AI tools.</p>
+          <Link to="/pricing" className="btn btn-primary btn-sm" onClick={onClose}>
+            See plans
+          </Link>
+        </div>
+
+        <div className="sidebar-bottom">
+          <NavLink to="/profile" className="nav-link" onClick={onClose}>
+            <UserRound /> Profile
+          </NavLink>
+          {user ? (
+            <button className="nav-link logout-btn" onClick={handleLogout}>
+              <LogOut /> Logout
+            </button>
+          ) : (
+            <NavLink to="/login" className="nav-link" onClick={onClose}>
+              <LogIn /> Sign in
+            </NavLink>
+          )}
+        </div>
+      </aside>
+    </>
   )
 }
 

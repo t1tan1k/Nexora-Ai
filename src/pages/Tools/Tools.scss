@@ -1,0 +1,183 @@
+@use "../../styles/variables" as *;
+
+.tools {
+  .tools-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-star {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .tools-search {
+    position: relative;
+    width: 100%;
+    max-width: 300px;
+
+    > svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--text-gray);
+      pointer-events: none;
+    }
+
+    .input {
+      padding-left: 42px;
+    }
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 18px;
+  }
+
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.4s $ease, border-color 0.4s, box-shadow 0.4s;
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-6px);
+      border-color: color-mix(in srgb, var(--tool) 55%, transparent);
+      box-shadow: 0 22px 44px -22px var(--tool);
+    }
+
+    &::before {
+      background: radial-gradient(360px circle at var(--x, 50%) var(--y, 50%), color-mix(in srgb, var(--tool) 18%, transparent), transparent 55%);
+    }
+
+    .tool-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+
+    .tool-icon {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: var(--tool);
+      background: color-mix(in srgb, var(--tool) 16%, transparent);
+      transition: transform 0.5s $ease;
+
+      svg {
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    &:hover .tool-icon {
+      transform: rotate(-10deg) scale(1.1);
+    }
+
+    .fav-btn {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: var(--text-gray);
+      transition: color 0.25s, background 0.25s;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      &:hover {
+        color: #fbbf24;
+        background: var(--bg-input);
+      }
+
+      &.on {
+        color: #fbbf24;
+
+        svg {
+          fill: #fbbf24;
+          animation: starPop 0.45s $ease;
+        }
+      }
+    }
+
+    .tool-cat {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--tool);
+    }
+
+    h3 {
+      font-size: 18px;
+    }
+
+    p {
+      flex: 1;
+      color: var(--text-gray);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .tool-use {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 600;
+
+      svg {
+        width: 16px;
+        height: 16px;
+        transition: transform 0.3s $ease;
+      }
+    }
+
+    &:hover .tool-use svg {
+      transform: translateX(6px);
+    }
+  }
+}
+
+@media (max-width: $mobile) {
+  .tools .tools-search {
+    max-width: none;
+  }
+}
+
+@keyframes starPop {
+  40% {
+    transform: scale(1.5) rotate(15deg);
+  }
+}
