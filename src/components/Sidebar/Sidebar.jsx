@@ -1,33 +1,83 @@
-import { BrainCircuit,UserRound } from "lucide-react"
-import { LayoutDashboard,LogOut } from "lucide-react"
-import { MessageCircle } from "lucide-react"
-import { Sparkles } from "lucide-react"
-import { History } from "lucide-react"
-import { CreditCard } from "lucide-react"
-import { Settings } from "lucide-react"
-import { NavLink } from "react-router-dom"
-import "./Sidebar.scss"
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { CreditCard, History, LayoutDashboard, LogIn, LogOut, MessageCircle, Rocket, Settings, Sparkles, UserRound, X } from 'lucide-react'
+import LogoMark from '../Logo/LogoMark'
+import { useApp } from '../../hooks/useApp'
+import './Sidebar.scss'
 
-function Sidebar() {
+const NAV = [
+  { to: '/dashboard', icon: LayoutDashboard, key: 'dashboard' },
+  { to: '/chat', icon: MessageCircle, key: 'chat' },
+  { to: '/tools', icon: Sparkles, key: 'tools' },
+  { to: '/history', icon: History, key: 'history', badge: 'chats' },
+  { to: '/pricing', icon: CreditCard, key: 'pricing' },
+  { to: '/settings', icon: Settings, key: 'settings' },
+]
+
+function Sidebar({ open, onClose }) {
+  const { user, chats, logout, showToast, t } = useApp()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    onClose()
+    showToast(t.auth.toastLogout)
+    navigate('/login')
+  }
+
   return (
-    <div className="sidebar">
-       <div className="sidebar-logo">
-        <BrainCircuit className="logo-icon"/>
-        <h2>Nexora <span>AI</span></h2>
-      </div>
-      <nav className="sidebar-nav">
-        <NavLink to="/dashboard"><LayoutDashboard /> Dashboard</NavLink>
-        <NavLink to="/chat"><MessageCircle/> Chat</NavLink>
-        <NavLink to="/tools"><Sparkles/> Tools</NavLink>
-        <NavLink to="/history"><History/> History</NavLink>
-        <NavLink to="/pricing"><CreditCard/> Pricing</NavLink>
-        <NavLink to="/settings"><Settings/> Settings</NavLink>
-      </nav>
-      <div className="sidebar-bottom">
-        <NavLink to="/profile"><UserRound/> Profile</NavLink>
-        <button className="logout-btn"><LogOut/>Logout</button>
-      </div>
-    </div>
+    <>
+      {open && <div className="sidebar-overlay" onClick={onClose} />}
+
+      <aside className={`sidebar ${open ? 'open' : ''}`}>
+        <div className="sidebar-logo">
+          <Link to="/" className="logo-link" onClick={onClose}>
+            <span className="logo-icon">
+              <LogoMark />
+            </span>
+            <h2>
+              Nexora <span className="gradient-text">AI</span>
+            </h2>
+          </Link>
+          <button className="icon-btn sidebar-close" onClick={onClose} aria-label={t.sidebar.closeMenu}>
+            <X />
+          </button>
+        </div>
+
+        <p className="nav-label">{t.nav.menu}</p>
+        <nav className="sidebar-nav">
+          {NAV.map(({ to, icon: Icon, key, badge }) => (
+            <NavLink key={to} to={to} className="nav-link" onClick={onClose}>
+              <Icon /> {t.nav[key]}
+              {badge === 'chats' && chats.length > 0 && <span className="badge">{chats.length}</span>}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="upgrade-card">
+          <Rocket className="upgrade-icon" />
+          <h4>{t.sidebar.upgradeTitle}</h4>
+          <p>{t.sidebar.upgradeText}</p>
+          <Link to="/pricing" className="btn btn-primary btn-sm" onClick={onClose}>
+            {t.sidebar.seePlans}
+          </Link>
+        </div>
+
+        <div className="sidebar-bottom">
+          <NavLink to="/profile" className="nav-link" onClick={onClose}>
+            <UserRound /> {t.nav.profile}
+          </NavLink>
+          {user ? (
+            <button className="nav-link logout-btn" onClick={handleLogout}>
+              <LogOut /> {t.common.logout}
+            </button>
+          ) : (
+            <NavLink to="/login" className="nav-link" onClick={onClose}>
+              <LogIn /> {t.common.signIn}
+            </NavLink>
+          )}
+        </div>
+      </aside>
+    </>
   )
 }
 

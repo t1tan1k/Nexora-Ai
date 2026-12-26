@@ -1,11 +1,18 @@
-$bg-dark: #0B0D17;
-$bg-card: #151827;
-$primary: #8B5CF6;
-$secondary: #22D3EE;
+// Colors point to CSS custom properties (see global.scss),
+// so dark/light theme and accent color can change at runtime.
+$bg-dark: var(--bg);
+$bg-card: var(--bg-card);
+$primary: var(--primary);
+$secondary: var(--secondary);
 
-$text-white: #FFFFFF;
-$text-gray: #9CA3AF;
+$text-white: var(--text);
+$text-gray: var(--text-gray);
 
-$border-color: #292D3E;
+$border-color: var(--border);
 
 $radius: 14px;
+$gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+$mobile: 768px;
+$tablet: 1024px;

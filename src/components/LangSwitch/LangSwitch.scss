@@ -1,0 +1,148 @@
+@use "../../styles/variables" as *;
+
+.lang-switch {
+  position: relative;
+
+  .lang-btn {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-gray);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    transition: color 0.25s, border-color 0.25s, transform 0.25s $ease;
+
+    svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .globe {
+      transition: transform 0.6s $ease;
+    }
+
+    .chev {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.35s $ease;
+    }
+
+    .lang-code {
+      color: var(--text);
+      animation: langIn 0.35s $ease backwards;
+    }
+
+    &:hover {
+      color: var(--text);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+
+      .globe {
+        transform: rotate(180deg);
+      }
+    }
+
+    &.open {
+      border-color: var(--primary);
+
+      .chev {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .lang-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    z-index: 70;
+    min-width: 190px;
+    padding: 6px;
+    border-radius: 16px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow);
+    animation: pop 0.25s $ease backwards;
+
+    &.right {
+      right: 0;
+      transform-origin: top right;
+    }
+
+    &.left {
+      left: 0;
+      transform-origin: top left;
+    }
+
+    button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      transition: background 0.2s;
+      animation: fadeUp 0.3s $ease backwards;
+
+      @for $i from 1 through 3 {
+        &:nth-child(#{$i}) {
+          animation-delay: #{$i * 0.04}s;
+        }
+      }
+
+      &:hover {
+        background: var(--bg-input);
+      }
+
+      &.active {
+        background: var(--primary-soft);
+      }
+
+      .flag {
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .lang-label {
+        flex: 1;
+      }
+
+      .lang-short {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-gray);
+      }
+
+      .check {
+        width: 16px;
+        height: 16px;
+        color: var(--primary);
+      }
+    }
+  }
+}
+
+@keyframes langIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 768px) {
+  .lang-switch .lang-btn {
+    padding: 0 10px;
+
+    .chev {
+      display: none;
+    }
+  }
+}
