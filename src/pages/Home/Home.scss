@@ -393,7 +393,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-family: "Montserrat", sans-serif;
+    font-family: var(--serif);
     font-size: 18px;
     font-weight: 600;
     color: var(--text-gray);
@@ -561,7 +561,7 @@
       var(--bg-elevated)
     );
     border: 1.5px solid var(--gold);
-    font-family: "Montserrat", sans-serif;
+    font-family: var(--serif);
     font-size: 20px;
     font-weight: 800;
     color: var(--gold);
@@ -601,7 +601,7 @@
 
     strong {
       display: block;
-      font-family: "Montserrat", sans-serif;
+      font-family: var(--serif);
       font-size: clamp(32px, 4vw, 48px);
     }
 
@@ -723,4 +723,97 @@
     transform: translateY(-5px);
     opacity: 1;
   }
+}
+
+/* ---------- Warm & calm ---------- */
+.hero-content {
+  > * {
+    animation-duration: 0.7s;
+  }
+
+  .hero-badge {
+    backdrop-filter: none;
+    box-shadow: var(--shadow-soft);
+
+    svg {
+      animation: none;
+    }
+  }
+
+  h1 {
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+}
+
+.hero-stage {
+  animation-duration: 1s;
+
+  &::before {
+    // A soft warm glow under the window, pre-blurred (no filter) so it costs nothing to draw.
+    inset: 0 4% 20%;
+    background: radial-gradient(
+      55% 60% at 50% 45%,
+      color-mix(in srgb, var(--primary) 22%, transparent),
+      transparent 72%
+    );
+    filter: none;
+    opacity: 0.9;
+    animation: none;
+  }
+
+  .hero-tunduk {
+    display: none;
+  }
+}
+
+.hero-visual .mock-window {
+  background: var(--bg-card);
+  border-color: var(--border);
+  box-shadow: 0 30px 70px -30px rgba(31, 30, 27, 0.35);
+}
+
+.home-divider {
+  display: none;
+}
+
+.section-head {
+  .eyebrow {
+    letter-spacing: 0.08em;
+    font-size: 12px;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  h2 {
+    font-weight: 400;
+  }
+}
+
+.cta-band {
+  border: 1px solid var(--border);
+
+  .cta-glow {
+    width: 600px;
+    height: 360px;
+    top: -200px;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--primary) 30%, transparent),
+      transparent
+    );
+    filter: none;
+    opacity: 1;
+  }
+
+  h2 {
+    font-weight: 400;
+  }
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
 }

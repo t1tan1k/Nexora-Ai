@@ -1,22 +1,53 @@
-// Nomad palettes: a felt color plus gold, like shyrdak carpets. The first one is the default.
-// `soft` (optional) is the tint for active chips and tabs; a near-black felt needs a gold tint instead.
+// Accent colors. Each has a light-theme value and, where it needs one, a dark-theme value.
+// primary: buttons and fills; secondary: icons, links and highlighted words; on: text on primary.
 export const ACCENTS = {
-  kara: { name: 'Kara', primary: '#1b1311', secondary: '#d4a017', soft: 'rgba(212, 160, 23, 0.14)' },
-  kyzyl: { name: 'Kyzyl', primary: '#c0392b', secondary: '#d4a017' },
-  asman: { name: 'Asman', primary: '#1f8a9a', secondary: '#d4a017' },
-  jashyl: { name: 'Jashyl', primary: '#3f8f4f', secondary: '#e0b341' },
-  kok: { name: 'Kok', primary: '#3654a8', secondary: '#d4a017' },
-  kun: { name: 'Kun', primary: '#e07b24', secondary: '#b3261e' },
-  kyzgaldak: { name: 'Kyzgaldak', primary: '#d63a5e', secondary: '#e0b341' },
-  issykkul: { name: 'Issyk-Kul', primary: '#2b7bb9', secondary: '#5fd3c4' },
-  archa: { name: 'Archa', primary: '#2f5d3a', secondary: '#c9a227' },
-  kumush: { name: 'Kumush', primary: '#7d8590', secondary: '#d9d4c7' },
-  tun: { name: 'Tun', primary: '#5b3f8f', secondary: '#d4a017' },
+  terra: {
+    name: 'Terra',
+    primary: '#c6613f',
+    secondary: '#b9532f',
+    dark: { primary: '#d4734f', secondary: '#e08b6a' },
+  },
+  kara: {
+    name: 'Kara',
+    primary: '#1f1e1b',
+    secondary: '#1f1e1b',
+    soft: 'rgba(31, 30, 27, 0.08)',
+    dark: { primary: '#ece9e0', secondary: '#ece9e0', on: '#1f1e1b', soft: 'rgba(236, 233, 224, 0.1)' },
+  },
+  issykkul: {
+    name: 'Issyk-Kul',
+    primary: '#2b6fa8',
+    secondary: '#245f91',
+    dark: { primary: '#4b8fcc', secondary: '#7fb2e0' },
+  },
+  archa: {
+    name: 'Archa',
+    primary: '#3d7350',
+    secondary: '#336344',
+    dark: { primary: '#4f8f64', secondary: '#86c09a' },
+  },
+  tun: {
+    name: 'Tun',
+    primary: '#6a4fb0',
+    secondary: '#5a4199',
+    dark: { primary: '#8268c9', secondary: '#b3a1e6' },
+  },
 }
 
-export const DEFAULT_ACCENT = 'kara'
+export const DEFAULT_ACCENT = 'terra'
 
 export function hexToRgba(hex, alpha) {
   const n = parseInt(hex.slice(1), 16)
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+}
+
+/** The accent's values for a theme ('light' or 'dark'). */
+export function accentFor(accent, theme) {
+  const a = { ...accent, ...(theme === 'dark' ? accent.dark : null) }
+  return {
+    primary: a.primary,
+    secondary: a.secondary,
+    on: a.on ?? '#ffffff',
+    soft: a.soft ?? hexToRgba(a.primary, 0.12),
+  }
 }

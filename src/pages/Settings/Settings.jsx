@@ -11,7 +11,7 @@ function Toggle({ on, onChange, label }) {
 }
 
 function Settings() {
-  const { theme, setTheme, settings, updateSettings, resetSettings, chats, clearChats, user, showToast, t, lang, setLang } = useApp()
+  const { theme, setTheme, settings, updateSettings, resetSettings, chats, clearChats, user, showToast, confirmAction, t, lang, setLang } = useApp()
   const s = t.settings
 
   function change(patch) {
@@ -31,8 +31,8 @@ function Settings() {
     URL.revokeObjectURL(url)
   }
 
-  function handleClear() {
-    if (window.confirm(t.history.confirm)) {
+  async function handleClear() {
+    if (await confirmAction({ message: t.history.confirm, danger: true, confirmLabel: t.common.delete })) {
       clearChats()
       showToast(t.history.cleared)
     }
@@ -99,7 +99,7 @@ function Settings() {
               />
             ))}
           </div>
-          <p className="accent-name">{s.accents[settings.accent] ?? s.accents.kara}</p>
+          <p className="accent-name">{s.accents[settings.accent] ?? s.accents.terra}</p>
         </section>
 
         <section className="settings-card glass">

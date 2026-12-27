@@ -12,13 +12,13 @@ const PLANS = [
 ]
 
 function Pricing() {
-  const { t, user, plan: current, cancelPlan, showToast } = useApp()
+  const { t, user, plan: current, cancelPlan, showToast, confirmAction } = useApp()
   const p = t.pricing
   const u = t.planUi
   const [busy, setBusy] = useState(false)
 
   async function downgrade() {
-    if (busy || !window.confirm(u.confirmDowngrade)) return
+    if (busy || !(await confirmAction({ message: u.confirmDowngrade, danger: true }))) return
     setBusy(true)
     const { error } = await cancelPlan()
     setBusy(false)

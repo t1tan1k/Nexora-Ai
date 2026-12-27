@@ -3,93 +3,53 @@
 .nexora-mark {
   overflow: visible;
 
-  .nm-ring {
-    stroke-dasharray: 100;
-    animation: nmDraw 1.1s $ease backwards;
-  }
-
-  .nm-link {
-    stroke-dasharray: 100;
-    animation: nmDraw 1.1s $ease 0.15s backwards;
-  }
-
-  .nm-node {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation:
-      nmPop 0.45s $ease backwards,
-      nmPulse 3.6s ease-in-out 1.4s infinite;
-
-    &.n1 {
-      animation-delay: 0.1s, 1.4s;
-    }
-
-    &.n2 {
-      animation-delay: 0.35s, 2.3s;
-    }
-
-    &.n3 {
-      animation-delay: 0.6s, 3.2s;
-    }
-
-    &.n4 {
-      animation-delay: 0.85s, 4.1s;
-    }
+  .nm-n {
+    stroke-dasharray: 48;
+    animation: nmDraw 0.9s $ease backwards;
   }
 
   .nm-spark {
     transform-box: fill-box;
     transform-origin: center;
-    animation: nmTwinkle 2.8s ease-in-out 1s infinite;
+    animation: nmSparkIn 0.5s $ease 0.6s backwards;
+    transition: transform 0.6s $ease;
+  }
+
+  // While the AI writes: the spark turns slowly and pulses.
+  &.thinking .nm-spark {
+    animation: nmSpin 1.6s linear infinite;
   }
 }
 
-// The crown turns a quarter when you point at the logo.
-.nexora-mark {
-  transition: rotate 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-a:hover .nexora-mark {
-  rotate: 90deg;
-}
-
 a:hover .nexora-mark .nm-spark {
-  animation-duration: 0.9s;
+  transform: rotate(90deg) scale(1.15);
 }
 
 @keyframes nmDraw {
   from {
-    stroke-dashoffset: 100;
+    stroke-dashoffset: 48;
   }
 }
 
-@keyframes nmPop {
+@keyframes nmSparkIn {
   from {
-    transform: scale(0);
+    transform: scale(0) rotate(-90deg);
   }
 }
 
-@keyframes nmPulse {
-  0%,
-  20%,
-  100% {
-    transform: scale(1);
-  }
-
-  10% {
-    transform: scale(1.35);
-  }
-}
-
-@keyframes nmTwinkle {
-  0%,
-  100% {
-    transform: scale(1) rotate(0);
-    opacity: 1;
-  }
-
+@keyframes nmSpin {
   50% {
-    transform: scale(0.55) rotate(45deg);
-    opacity: 0.6;
+    transform: rotate(180deg) scale(0.7);
+  }
+
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nexora-mark .nm-n,
+  .nexora-mark .nm-spark {
+    animation: none !important;
   }
 }

@@ -1,18 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { AppContext } from './AppContext'
-import { ACCENTS, DEFAULT_ACCENT, hexToRgba } from '../data/accents'
+import { ACCENTS, DEFAULT_ACCENT, accentFor } from '../data/accents'
 import { effectivePlan, limitsFor } from '../data/plans'
 import { BACKGROUNDS } from '../components/Background/backgrounds'
 import { readGuestUsage } from '../utils/usage'
 import { uid } from '../utils/helpers'
 import { supabase } from '../lib/supabase'
 import { DICTS, LANGS, detectLang } from '../i18n'
+import ConfirmDialog from '../components/System/ConfirmDialog'
 
 const DEFAULT_SETTINGS = {
   accent: DEFAULT_ACCENT,
-  backdrop: 'nomad',
-  look: 3, // 2 = the Nomad redesign, 3 = black felt as the default color (see migrateSettings)
+  backdrop: 'calm',
+  look: 4, // 2 = Nomad, 3 = black felt, 4 = warm & calm (see migrateSettings)
   streaming: true,
   enterToSend: true,
   notifications: true,
@@ -50,10 +51,8 @@ function usePersistentState(key, fallback, migrate) {
 /** Settings saved before the Nomad redesign get its palette and background once; later choices are kept. */
 function migrateSettings(saved) {
   const s = { ...DEFAULT_SETTINGS, ...saved }
-  const look = saved?.look ?? 0
-  if (look < 2) return { ...s, accent: DEFAULT_ACCENT, backdrop: 'nomad', look: DEFAULT_SETTINGS.look }
-  // look 3: black felt became the default; people still on the old red default move to it.
-  if (look < 3) Object.assign(s, { look: DEFAULT_SETTINGS.look, accent: s.accent === 'kyzyl' ? DEFAULT_ACCENT : s.accent })
+  // look 4, the warm & calm redesign: everyone gets its colors and background once; later choices are kept.
+  if ((saved?.look ?? 0) < 4) return { ...s, accent: DEFAULT_ACCENT, backdrop: BACKGROUNDS[0], look: DEFAULT_SETTINGS.look }
   // Backgrounds and colors that were removed fall back to the defaults.
   if (!BACKGROUNDS.includes(s.backdrop)) s.backdrop = BACKGROUNDS[0]
   if (!ACCENTS[s.accent]) s.accent = DEFAULT_ACCENT
@@ -82,11 +81,21 @@ function makeTitle(text) {
   return clean.length > 40 ? clean.slice(0, 40) + '…' : clean
 }
 
+// The warm & calm redesign starts in the light theme once, also for people who had the old dark default.
+try {
+  if (Number(localStorage.getItem('nexora:design')) < 4) {
+    localStorage.setItem('nexora:theme', JSON.stringify('light'))
+    localStorage.setItem('nexora:design', '4')
+  }
+} catch {
+  /* storage disabled */
+}
+
 export function AppProvider({ children }) {
   const [session, setSession] = useState(null)
   const [authReady, setAuthReady] = useState(false)
   const [account, setAccount] = useState(null)
-  const [theme, setTheme] = usePersistentState('nexora:theme', 'dark')
+  const [theme, setTheme] = usePersistentState('nexora:theme', 'light')
   const [settings, setSettings] = usePersistentState('nexora:settings', DEFAULT_SETTINGS, migrateSettings)
   const [chats, setChats] = usePersistentState('nexora:chats', [])
   const [favorites, setFavorites] = usePersistentState('nexora:favorites', [])
@@ -165,12 +174,30 @@ export function AppProvider({ children }) {
   }, [lang])
 
   useEffect(() => {
-    const accent = ACCENTS[settings.accent] ?? ACCENTS[DEFAULT_ACCENT]
+    const accent = accentFor(ACCENTS[settings.accent] ?? ACCENTS[DEFAULT_ACCENT], theme)
     const root = document.documentElement.style
     root.setProperty('--primary', accent.primary)
     root.setProperty('--secondary', accent.secondary)
-    root.setProperty('--primary-soft', accent.soft ?? hexToRgba(accent.primary, 0.16))
-  }, [settings.accent])
+    root.setProperty('--gold', accent.secondary)
+    root.setProperty('--on-primary', accent.on)
+    root.setProperty('--primary-soft', accent.soft)
+  }, [settings.accent, theme])
+
+  // In-app confirm: `if (await confirmAction({ message, danger: true })) ...`
+  const [dialog, setDialog] = useState(null)
+  const dialogResolve = useRef(null)
+  const confirmAction = useCallback((opts) => {
+    dialogResolve.current?.(false)
+    return new Promise((resolve) => {
+      dialogResolve.current = resolve
+      setDialog(typeof opts === 'string' ? { message: opts } : opts)
+    })
+  }, [])
+  const closeDialog = useCallback((ok) => {
+    dialogResolve.current?.(ok)
+    dialogResolve.current = null
+    setDialog(null)
+  }, [])
 
   const showToast = useCallback((message) => {
     const id = uid()
@@ -354,6 +381,7 @@ export function AppProvider({ children }) {
       clearChats,
       toggleFavorite,
       showToast,
+      confirmAction,
     }),
     [
       user,
@@ -391,12 +419,14 @@ export function AppProvider({ children }) {
       clearChats,
       toggleFavorite,
       showToast,
+      confirmAction,
     ],
   )
 
   return (
     <AppContext.Provider value={value}>
       {children}
+      <ConfirmDialog dialog={dialog} onClose={closeDialog} labels={t.common} />
       <div className="toast-stack" aria-live="polite">
         {toasts.map((t) => (
           <div className="toast" key={t.id}>

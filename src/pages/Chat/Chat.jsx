@@ -1,7 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { Tunduk } from '../../components/Nomad/Ornaments'
-import { Check, Crown, Code2, Copy, FileText, Languages, Lightbulb, MessageSquare, PanelLeft, PenLine, Plus, Trash2 } from 'lucide-react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import {
+  Check,
+  ChevronDown,
+  Crown,
+  Code2,
+  Copy,
+  CreditCard,
+  FileText,
+  History,
+  Languages,
+  LayoutDashboard,
+  Lightbulb,
+  LogIn,
+  Menu,
+  MessageSquare,
+  PenLine,
+  Plus,
+  Settings,
+  ShieldCheck,
+  SquarePen,
+  Sparkles,
+  Trash2,
+  UserRound,
+  X,
+} from 'lucide-react'
+import LogoMark from '../../components/Logo/LogoMark'
 import Markdown from '../../components/Markdown/Markdown'
 import { useApp } from '../../hooks/useApp'
 import { askAI, checkAI, LimitError, NotConfiguredError } from '../../utils/aiClient'
@@ -15,13 +39,22 @@ import './Chat.scss'
 
 const SUGGESTION_ICONS = [Code2, PenLine, Languages, Lightbulb]
 
+// Site links in the chat's burger menu (the chat page has no app sidebar).
+const SITE_LINKS = [
+  { to: '/dashboard', icon: LayoutDashboard, key: 'dashboard' },
+  { to: '/tools', icon: Sparkles, key: 'tools' },
+  { to: '/history', icon: History, key: 'history' },
+  { to: '/pricing', icon: CreditCard, key: 'pricing' },
+  { to: '/settings', icon: Settings, key: 'settings' },
+]
+
 function Message({ sender, text, kind, attachments, time, userName, streaming, copied, onCopy, labels }) {
   const isUser = sender === 'user'
   const images = attachments?.filter((f) => f.kind === 'image') ?? []
   const docs = attachments?.filter((f) => f.kind !== 'image') ?? []
   return (
     <div className={`msg ${isUser ? 'user' : 'ai'}`}>
-      <span className="msg-avatar">{isUser ? initials(userName) : <Tunduk />}</span>
+      <span className="msg-avatar">{isUser ? initials(userName) : <LogoMark />}</span>
       <div className="msg-body">
         <div className="bubble">
           {images.length > 0 && (
@@ -78,6 +111,47 @@ function Chat() {
   const [typingFor, setTypingFor] = useState(null)
   const [stream, setStream] = useState(null)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [titleMenu, setTitleMenu] = useState(false)
+  const titleRef = useRef(null)
+  useEffect(() => {
+    if (!titleMenu) return
+    const onDown = (e) => !titleRef.current?.contains(e.target) && setTitleMenu(false)
+    const onKey = (e) => e.key === 'Escape' && setTitleMenu(false)
+    document.addEventListener('pointerdown', onDown)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [titleMenu])
+  useEffect(() => {
+    if (!panelOpen) return
+    const onKey = (e) => e.key === 'Escape' && setPanelOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [panelOpen])
+
+  // On a computer the menu also opens when the mouse rests on the burger or the left edge,
+  // and closes a moment after the mouse leaves it. Phones keep tap-to-open.
+  const hoverTimer = useRef(null)
+  const canHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  const hoverOpen = () => {
+    if (!canHover) return
+    clearTimeout(hoverTimer.current)
+    hoverTimer.current = setTimeout(() => setPanelOpen(true), 120)
+  }
+  const hoverClose = () => {
+    if (!canHover) return
+    clearTimeout(hoverTimer.current)
+    hoverTimer.current = setTimeout(() => setPanelOpen(false), 350)
+  }
+  const hoverKeep = () => clearTimeout(hoverTimer.current)
+  // Leaving the burger or the edge only cancels an open that has not happened yet;
+  // once the menu is open it covers them, and leaving the menu itself closes it.
+  const hoverCancel = () => {
+    if (!panelOpen) clearTimeout(hoverTimer.current)
+  }
+  useEffect(() => () => clearTimeout(hoverTimer.current), [])
   const [copiedId, setCopiedId] = useState(null)
   const [aiMode, setAiMode] = useState('unknown') // 'live' | 'demo'
   const [provider, setProvider] = useState(null)
@@ -273,7 +347,19 @@ function Chat() {
 
   return (
     <div className="chat">
-      <aside className={`chat-panel glass ${panelOpen ? 'open' : ''}`}>
+      <div className="chat-edge" onMouseEnter={hoverOpen} onMouseLeave={hoverCancel} aria-hidden="true" />
+      <aside className={`chat-panel ${panelOpen ? 'open' : ''}`} aria-hidden={!panelOpen} inert={!panelOpen} onMouseEnter={hoverKeep} onMouseLeave={hoverClose}>
+        <div className="panel-head">
+          <Link to="/dashboard" className="panel-logo">
+            <span className="logo-icon">
+              <LogoMark />
+            </span>
+            Nexora <span className="gradient-text">AI</span>
+          </Link>
+          <button className="icon-btn" onClick={() => setPanelOpen(false)} aria-label={t.sidebar.closeMenu}>
+            <X />
+          </button>
+        </div>
         <button className="btn btn-primary new-chat" onClick={newChat}>
           <Plus /> {t.common.newChat}
         </button>
@@ -307,35 +393,102 @@ function Chat() {
             </div>
           ))}
         </div>
-      </aside>
-      {panelOpen && <div className="chat-overlay" onClick={() => setPanelOpen(false)} />}
 
-      <section className="chat-main glass">
-        <header className="chat-top">
-          <button className="icon-btn panel-btn" onClick={() => setPanelOpen(true)} aria-label={c.showChats}>
-            <PanelLeft />
-          </button>
-          <div className="chat-title">
-            <span className="bot-avatar">
-              <Tunduk spin={Boolean(typingHere || streamHere)} />
-            </span>
-            <div>
-              <h2>{activeChat?.title || t.common.newChat}</h2>
-              <p>
-                <span className="online-dot" /> Nexora AI · {typingHere || streamHere ? c.typing : c.online}
-              </p>
-            </div>
+        <nav className="panel-links">
+          {SITE_LINKS.map(({ to, icon: Icon, key }) => (
+            <NavLink key={to} to={to}>
+              <Icon /> {t.nav[key]}
+            </NavLink>
+          ))}
+          {user?.isAdmin && (
+            <NavLink to="/admin">
+              <ShieldCheck /> {t.admin.nav}
+            </NavLink>
+          )}
+          {user ? (
+            <NavLink to="/profile">
+              <UserRound /> {t.nav.profile}
+            </NavLink>
+          ) : (
+            <NavLink to="/login">
+              <LogIn /> {t.common.signIn}
+            </NavLink>
+          )}
+        </nav>
+      </aside>
+      <div className={`chat-overlay ${panelOpen ? 'show' : ''}`} onClick={() => setPanelOpen(false)} aria-hidden="true" />
+
+      <section className="chat-main">
+        <header className="chat-head">
+          <div className="chat-head-side">
+            <button
+              className="icon-btn panel-btn chat-burger"
+              onClick={() => {
+                clearTimeout(hoverTimer.current)
+                setPanelOpen(true)
+              }}
+              onMouseEnter={hoverOpen}
+              onMouseLeave={hoverCancel}
+              aria-label={c.showChats}
+              aria-expanded={panelOpen}
+            >
+              <Menu />
+            </button>
+            {activeChat && (
+              <button className="icon-btn chat-head-btn" onClick={newChat} aria-label={t.common.newChat} title={t.common.newChat}>
+                <SquarePen />
+              </button>
+            )}
           </div>
-          <button className="btn btn-ghost btn-sm" onClick={newChat}>
-            <Plus /> {t.common.new}
-          </button>
+
+          <div className="chat-head-center">
+            {activeChat ? (
+              <div className="chat-title-menu" ref={titleRef}>
+                <button className="chat-title-btn" onClick={() => setTitleMenu((o) => !o)} aria-expanded={titleMenu} aria-label={c.chatMenu}>
+                  <span>{activeChat.title || t.common.newChat}</span>
+                  <ChevronDown />
+                </button>
+                {titleMenu && (
+                  <div className="chat-title-pop" role="menu">
+                    <button
+                      role="menuitem"
+                      onClick={() => {
+                        setTitleMenu(false)
+                        newChat()
+                      }}
+                    >
+                      <Plus /> {t.common.newChat}
+                    </button>
+                    <button
+                      role="menuitem"
+                      className="danger"
+                      onClick={() => {
+                        setTitleMenu(false)
+                        handleDelete(activeChat.id)
+                      }}
+                    >
+                      <Trash2 /> {c.deleteChat}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              plan === 'free' && (
+                <Link to="/pricing" className="chat-plan-pill">
+                  {c.freePlan} · <b>{c.upgrade}</b>
+                </Link>
+              )
+            )}
+          </div>
+
+          <div className="chat-head-side end" />
         </header>
 
         <div className="chat-messages" ref={messagesRef}>
           {messages.length === 0 && !typingHere && !streamHere ? (
             <div className="chat-welcome">
               <div className="orb">
-                <Tunduk spin />
+                <LogoMark className="thinking" />
               </div>
               <h1>{c.help(user?.name.split(' ')[0])}</h1>
               <p>{c.helpSub}</p>
@@ -372,7 +525,7 @@ function Chat() {
               {typingHere && (
                 <div className="msg ai">
                   <span className="msg-avatar">
-                    <Tunduk spin />
+                    <LogoMark className="thinking" />
                   </span>
                   <div className="bubble typing">
                     <span />

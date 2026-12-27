@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { CreditCard, History, LayoutDashboard, LogIn, LogOut, MessageCircle, Rocket, Settings, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react'
 import LogoMark from '../Logo/LogoMark'
 import { useApp } from '../../hooks/useApp'
+import { LANGS } from '../../i18n'
 import './Sidebar.scss'
 
 const NAV = [
@@ -14,7 +15,7 @@ const NAV = [
 ]
 
 function Sidebar({ open, onClose }) {
-  const { user, chats, logout, showToast, t } = useApp()
+  const { user, chats, logout, showToast, t, lang, setLang } = useApp()
   const navigate = useNavigate()
 
   async function handleLogout() {
@@ -68,6 +69,14 @@ function Sidebar({ open, onClose }) {
         </div>
 
         <div className="sidebar-bottom">
+          {/* On small phones the header has no room for the language menu, so it lives here. */}
+          <div className="sidebar-langs" role="group" aria-label={t.header.language}>
+            {LANGS.map((l) => (
+              <button key={l.code} className={l.code === lang ? 'active' : ''} aria-pressed={l.code === lang} onClick={() => setLang(l.code)}>
+                {l.short}
+              </button>
+            ))}
+          </div>
           <NavLink to="/profile" className="nav-link" onClick={onClose}>
             <UserRound /> {t.nav.profile}
           </NavLink>

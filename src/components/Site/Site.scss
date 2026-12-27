@@ -4,7 +4,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--serif);
   font-weight: 700;
   font-size: 20px;
   flex-shrink: 0;
@@ -256,5 +256,188 @@
 
   p {
     margin-top: 10px;
+  }
+}
+
+/* ---------- Logo tile (modern) ---------- */
+.site-logo .logo-icon {
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--primary) 88%, #fff),
+    var(--primary) 55%,
+    color-mix(in srgb, var(--primary) 82%, #000)
+  );
+  box-shadow:
+    0 6px 16px -8px color-mix(in srgb, var(--primary) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: var(--on-primary);
+  font-family: inherit;
+}
+
+/* ---------- Phone menu: a drawer at the right edge ---------- */
+.home-nav-overlay {
+  display: none;
+}
+
+@media (max-width: $mobile) {
+  .home-nav {
+    .home-menu {
+      position: relative;
+      z-index: 2;
+    }
+
+    .home-links {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: auto;
+      right: 0;
+      z-index: 1;
+      width: min(320px, 84vw);
+      padding: 84px 18px 24px;
+      border-radius: 0;
+      border: none;
+      border-left: 1px solid var(--border);
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow);
+      opacity: 1;
+      transform: translateX(102%);
+      visibility: hidden;
+      overflow-y: auto;
+      transition:
+        transform 0.32s $ease,
+        visibility 0s linear 0.32s;
+
+      &.open {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.32s $ease;
+      }
+
+      > a {
+        padding: 12px 10px;
+        border-radius: 10px;
+        font-size: 16px;
+        color: var(--text);
+        transition: background 0.2s;
+
+        &:hover,
+        &.active {
+          background: var(--bg-input);
+        }
+      }
+
+      .home-links-auth {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+    }
+  }
+
+  .home-nav-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: rgba(31, 30, 27, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+
+    &.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+@media (max-width: $mobile) {
+  // The language switch and the ✕ stay on top of the open drawer.
+  .home-nav .home-nav-tools {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+/* ---------- Phone drawer polish ---------- */
+.home-nav .drawer-label,
+.home-nav .drawer-icon {
+  display: none;
+}
+
+@media (max-width: $mobile) {
+  .home-nav .home-links {
+    gap: 2px;
+    padding-top: 22px;
+
+    .drawer-label {
+      display: block;
+      height: 40px;
+      margin: 0 0 14px 10px;
+      line-height: 40px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-gray);
+    }
+
+    > a {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 12px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+
+      .drawer-icon {
+        display: block;
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        color: var(--text-gray);
+        transition: color 0.2s;
+      }
+
+      &:hover .drawer-icon,
+      &.active .drawer-icon {
+        color: var(--gold);
+      }
+    }
+
+    // Items slide in one after another when the drawer opens.
+    &.open > a,
+    &.open .home-links-auth {
+      animation: drawerItem 0.36s $ease backwards;
+    }
+
+    @for $i from 2 through 7 {
+      &.open > :nth-child(#{$i}) {
+        animation-delay: #{0.04 + ($i - 2) * 0.04}s;
+      }
+    }
+
+    .home-links-auth {
+      gap: 10px;
+
+      .btn {
+        padding: 12px;
+        font-size: 15px;
+      }
+    }
+  }
+
+  // A stronger shade in dark mode, where the light one was hard to see.
+  :root:not([data-theme="light"]) .home-nav-overlay {
+    background: rgba(0, 0, 0, 0.55);
+  }
+}
+
+@keyframes drawerItem {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
   }
 }

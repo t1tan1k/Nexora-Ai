@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { CreditCard, Info, LifeBuoy, Menu, Newspaper, Sparkles, X } from 'lucide-react'
 import LangSwitch from '../LangSwitch/LangSwitch'
 import { useApp } from '../../hooks/useApp'
 import { SiteLogo } from './SiteLogo'
@@ -20,26 +20,46 @@ function SiteNav({ anchors = false }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // While the phone menu is open: Esc closes it and the page behind does not scroll.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [open])
+
   return (
     <nav className={`home-nav ${scrolled ? 'scrolled' : ''}`}>
       <SiteLogo />
 
+      <div className={`home-nav-overlay ${open ? 'show' : ''}`} onClick={close} aria-hidden="true" />
       <div className={`home-links ${open ? 'open' : ''}`}>
+        <p className="drawer-label">{t.nav.menu}</p>
         {anchors && (
           <a href="#features" onClick={close}>
+            <Sparkles className="drawer-icon" />
             {t.nav.features}
           </a>
         )}
         <NavLink to="/about" onClick={close}>
+          <Info className="drawer-icon" />
           {t.site.about}
         </NavLink>
         <NavLink to="/pricing" onClick={close}>
+          <CreditCard className="drawer-icon" />
           {t.nav.pricing}
         </NavLink>
         <NavLink to="/blog" onClick={close}>
+          <Newspaper className="drawer-icon" />
           {t.site.blog}
         </NavLink>
         <NavLink to="/help" onClick={close}>
+          <LifeBuoy className="drawer-icon" />
           {t.site.help}
         </NavLink>
         <div className="home-links-auth">

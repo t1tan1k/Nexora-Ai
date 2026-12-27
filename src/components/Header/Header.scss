@@ -83,8 +83,8 @@
       }
 
       &:focus {
-        border-color: var(--gold);
-        box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 15%, transparent);
+        border-color: var(--border-strong);
+        box-shadow: 0 0 0 3px var(--primary-soft);
       }
     }
 
@@ -152,7 +152,7 @@
     }
 
     &:hover {
-      border-color: var(--gold);
+      border-color: var(--border-strong);
     }
   }
 
@@ -245,7 +245,7 @@
       transform 0.25s $ease;
 
     &:hover {
-      border-color: var(--gold);
+      border-color: var(--border-strong);
       transform: translateY(-1px);
     }
 
@@ -444,8 +444,9 @@
       }
     }
 
-    .theme-toggle {
-      display: none;
+    .theme-toggle,
+    .lang-switch {
+      display: none; // both are in the side menu and Settings
     }
   }
 }
@@ -480,5 +481,23 @@
 
   100% {
     box-shadow: 0 0 0 8px rgba(244, 63, 94, 0);
+  }
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .header {
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+  }
+}
+
+/* ---------- Warm & calm ---------- */
+.header {
+  height: 68px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  &::after {
+    display: none;
   }
 }
