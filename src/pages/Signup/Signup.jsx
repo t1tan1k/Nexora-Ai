@@ -1,47 +1,63 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Eye, EyeOff, Lock, Mail, UserRound } from 'lucide-react'
+import { ArrowRight, Mail, UserRound } from 'lucide-react'
 import { useApp } from '../../hooks/useApp'
 import { EMAIL_RE } from '../../utils/helpers'
-
-function passwordScore(p) {
-  let score = 0
-  if (p.length >= 6) score++
-  if (p.length >= 10) score++
-  if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++
-  if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) score++
-  return score
-}
+import CodeStep from '../Auth/CodeStep'
+import PasswordField from '../Auth/PasswordField'
+import StrengthMeter from '../Auth/StrengthMeter'
 
 function Signup() {
-  const { login, showToast, t } = useApp()
+  const { signUp, verifyEmailCode, resendSignupCode, showToast, t } = useApp()
   const a = t.auth
+  const o = t.otp
   const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [agree, setAgree] = useState(false)
   const [errors, setErrors] = useState({})
-  const [showPass, setShowPass] = useState(false)
+  const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [codeFor, setCodeFor] = useState('')
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
-  const score = passwordScore(form.password)
+  const email = form.email.trim().toLowerCase()
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const next = {}
     if (form.name.trim().length < 2) next.name = true
-    if (!EMAIL_RE.test(form.email)) next.email = true
-    if (form.password.length < 6) next.password = true
+    if (!EMAIL_RE.test(email)) next.email = true
+    if (form.password.length < 8) next.password = true
     if (!agree) next.agree = true
     setErrors(next)
+    setServerError('')
     if (Object.keys(next).length) return
 
     setLoading(true)
-    setTimeout(() => {
-      login({ name: form.name.trim(), email: form.email.trim().toLowerCase() })
-      showToast(a.toastSignup)
-      navigate('/dashboard')
-    }, 800)
+    const res = await signUp({ name: form.name.trim(), email, password: form.password })
+    setLoading(false)
+    if (res.error) return setServerError(o.errors[res.error] ?? o.errors.unknown)
+    if (res.needsCode) return setCodeFor(email)
+    showToast(a.toastSignup)
+    navigate('/dashboard')
+  }
+
+  if (codeFor) {
+    return (
+      <CodeStep
+        email={codeFor}
+        onVerify={async (token) => {
+          const res = await verifyEmailCode({ email: codeFor, token })
+          if (!res.error) {
+            showToast(o.verified)
+            navigate('/dashboard')
+          }
+          return res
+        }}
+        onResend={() => resendSignupCode(codeFor)}
+        onBack={() => setCodeFor('')}
+      />
+    )
   }
 
   return (
@@ -69,40 +85,24 @@ function Signup() {
         {errors.email && <small className="field-error">{a.errors.email}</small>}
       </label>
 
-      <label className={`field ${errors.password ? 'has-error' : ''}`}>
-        <span>{a.password}</span>
-        <div className="field-input">
-          <Lock />
-          <input
-            type={showPass ? 'text' : 'password'}
-            className="input"
-            placeholder={a.newPassPh}
-            value={form.password}
-            onChange={set('password')}
-            autoComplete="new-password"
-          />
-          <button type="button" className="eye-btn" onClick={() => setShowPass((s) => !s)} aria-label={a.showPassword}>
-            {showPass ? <EyeOff /> : <Eye />}
-          </button>
-        </div>
-        {form.password && (
-          <div className={`strength s-${score}`}>
-            <div className="strength-bars">
-              {[0, 1, 2, 3].map((i) => (
-                <span key={i} className={i < score ? 'on' : ''} />
-              ))}
-            </div>
-            <small>{a.strength[score]}</small>
-          </div>
-        )}
-        {errors.password && <small className="field-error">{a.errors.password}</small>}
-      </label>
+      <PasswordField
+        label={a.password}
+        value={form.password}
+        onChange={set('password')}
+        autoComplete="new-password"
+        placeholder={a.newPassPh}
+        error={errors.password && a.errors.password}
+      >
+        <StrengthMeter password={form.password} />
+      </PasswordField>
 
       <label className={`check ${errors.agree ? 'has-error' : ''}`}>
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         <span className="check-box" />
         {a.agree}
       </label>
+
+      {serverError && <p className="form-error">{serverError}</p>}
 
       <button type="submit" className="btn btn-primary auth-submit" disabled={loading}>
         {loading ? (

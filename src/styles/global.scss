@@ -1,4 +1,5 @@
 @use "./variables" as *;
+@use "./ornaments" as *;
 
 @property --angle {
   syntax: "<angle>";
@@ -7,35 +8,45 @@
 }
 
 :root {
-  --bg: #07080f;
-  --bg-elevated: #0e1020;
-  --bg-card: rgba(20, 23, 40, 0.62);
-  --bg-input: rgba(255, 255, 255, 0.04);
-  --text: #f5f6ff;
-  --text-gray: #9ca3af;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --primary: #8b5cf6;
-  --secondary: #22d3ee;
-  --primary-soft: rgba(139, 92, 246, 0.16);
-  --shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-  --blob-opacity: 0.5;
-  --grid-color: rgba(255, 255, 255, 0.035);
+  // Nomad (dark): night inside a yurt — warm brown felt, cream text, gold lines.
+  --bg: #170d0a;
+  --bg-elevated: #26150f;
+  --bg-card: rgba(43, 24, 18, 0.74);
+  --bg-input: rgba(246, 231, 200, 0.05);
+  --text: #f6e7c8;
+  --text-gray: #bda78a;
+  --border: rgba(212, 160, 23, 0.16);
+  --border-strong: rgba(212, 160, 23, 0.32);
+  --primary: #1b1311;
+  --secondary: #d4a017;
+  --primary-soft: rgba(212, 160, 23, 0.14);
+  --gold: #d4a017;
+  --felt: #2b1712;
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --hearth-opacity: 0.55;
+  --pattern-opacity: 0.07;
+  --tunduk-opacity: 0.08;
+  --vignette: rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --bg: #f4f5fb;
-  --bg-elevated: #ffffff;
-  --bg-card: rgba(255, 255, 255, 0.72);
-  --bg-input: rgba(18, 20, 42, 0.04);
-  --text: #12142a;
-  --text-gray: #5d6275;
-  --border: rgba(18, 20, 42, 0.09);
-  --border-strong: rgba(18, 20, 42, 0.16);
-  --shadow: 0 10px 30px rgba(31, 35, 80, 0.08);
-  --blob-opacity: 0.3;
-  --grid-color: rgba(18, 20, 42, 0.045);
+  // Nomad (light): daylight on white felt.
+  --bg: #f6ecd9;
+  --bg-elevated: #fffaf0;
+  --bg-card: rgba(255, 250, 240, 0.82);
+  --bg-input: rgba(90, 40, 15, 0.05);
+  --text: #2b160f;
+  --text-gray: #7a5d49;
+  --border: rgba(139, 30, 30, 0.13);
+  --border-strong: rgba(139, 30, 30, 0.25);
+  --gold: #b8860b;
+  --felt: #f1e2c6;
+  --shadow: 0 10px 30px rgba(90, 40, 15, 0.1);
+  --hearth-opacity: 0.3;
+  --pattern-opacity: 0.09;
+  --tunduk-opacity: 0.1;
+  --vignette: rgba(246, 236, 217, 0);
   color-scheme: light;
 }
 
@@ -49,14 +60,24 @@
 
 html {
   scroll-behavior: smooth;
+  background: var(--bg);
+  // No rubber-band bounce past the page edges (it showed an empty black strip in Safari).
+  overscroll-behavior-y: none;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.4s ease, color 0.4s ease;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
   overflow-x: hidden;
 }
 
@@ -64,8 +85,9 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: "Space Grotesk", "Inter", sans-serif;
-  letter-spacing: -0.02em;
+  font-family: "Montserrat", "Inter", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 button,
@@ -88,8 +110,8 @@ a {
 }
 
 ::selection {
-  background: var(--primary);
-  color: #fff;
+  background: var(--gold);
+  color: #1a0d08;
 }
 
 ::-webkit-scrollbar {
@@ -98,7 +120,7 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background: linear-gradient(var(--primary), var(--secondary));
   border-radius: 99px;
 }
 
@@ -139,16 +161,111 @@ a {
 
 /* ---------- Building blocks ---------- */
 .glass {
-  background: var(--bg-card);
+  // Felt card: a soft woven sheen, a gold edge and a faint highlight along the top.
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--gold) 7%, transparent),
+      transparent 38%
+    ),
+    var(--bg-card);
   border: 1px solid var(--border);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
   border-radius: 18px;
-  box-shadow: var(--shadow);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 color-mix(in srgb, var(--gold) 14%, transparent);
+}
+
+/* ---------- Nomad ornaments ---------- */
+// Ram's-horn curls in two corners of a card (top left, bottom right), drawn as a mask in the gold color.
+.ornate {
+  position: relative;
+
+  > .orn-corners {
+    position: absolute;
+    inset: 8px;
+    pointer-events: none;
+    background: var(--gold);
+    opacity: 0.55;
+    -webkit-mask:
+      $orn-corner top left / 20px 20px no-repeat,
+      $orn-corner bottom right / 20px 20px no-repeat;
+    mask:
+      $orn-corner top left / 20px 20px no-repeat,
+      $orn-corner bottom right / 20px 20px no-repeat;
+  }
+}
+
+.orn-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+
+  .orn-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.6;
+  }
+
+  .horn {
+    width: 40px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+}
+
+// A band of horns, e.g. under a page title.
+.orn-band {
+  height: 14px;
+  background: linear-gradient(
+    90deg,
+    var(--primary),
+    var(--gold),
+    var(--primary)
+  );
+  -webkit-mask: $orn-band center / 28px 14px repeat-x;
+  mask: $orn-band center / 28px 14px repeat-x;
+}
+
+.tunduk {
+  display: block;
+
+  &.spin {
+    animation: rotateSlow 40s linear infinite;
+  }
+
+  .tunduk-laths {
+    stroke-dasharray: 90;
+    animation: tundukDraw 2.4s $ease backwards;
+  }
+}
+
+@keyframes tundukDraw {
+  from {
+    stroke-dashoffset: 90;
+  }
+}
+
+@keyframes rotateSlow {
+  to {
+    rotate: 360deg;
+  }
 }
 
 .gradient-text {
-  background: linear-gradient(90deg, var(--primary), var(--secondary), #ec4899, var(--primary));
+  // Hammered gold with a red thread running through it.
+  background: linear-gradient(
+    90deg,
+    var(--gold),
+    #f3d27a,
+    var(--primary),
+    var(--gold),
+    #f3d27a
+  );
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -165,8 +282,17 @@ a {
     inset: 0;
     border-radius: inherit;
     padding: 1.5px;
-    background: conic-gradient(from var(--angle), var(--primary), var(--secondary), #ec4899, var(--primary));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    background: conic-gradient(
+      from var(--angle),
+      var(--gold),
+      var(--primary),
+      #f3d27a,
+      var(--primary),
+      var(--gold)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     animation: rotateAngle 5s linear infinite;
@@ -184,7 +310,11 @@ a {
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: radial-gradient(380px circle at var(--x, 50%) var(--y, 50%), var(--primary-soft), transparent 50%);
+    background: radial-gradient(
+      380px circle at var(--x, 50%) var(--y, 50%),
+      var(--primary-soft),
+      transparent 50%
+    );
     opacity: 0;
     transition: opacity 0.3s ease;
     pointer-events: none;
@@ -205,7 +335,11 @@ a {
   font-weight: 600;
   font-size: 15px;
   white-space: nowrap;
-  transition: transform 0.25s $ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  transition:
+    transform 0.25s $ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease;
 
   svg {
     width: 18px;
@@ -226,22 +360,40 @@ a {
 .btn-primary {
   position: relative;
   overflow: hidden;
-  color: #fff;
-  background: $gradient;
-  box-shadow: 0 8px 24px -10px var(--primary);
+  color: #fff8e8;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 82%, #fff 18%),
+    var(--primary) 55%,
+    color-mix(in srgb, var(--primary) 80%, #000)
+  );
+  box-shadow:
+    0 8px 24px -10px var(--primary),
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 65%, transparent),
+    inset 0 1px 0 rgba(255, 240, 200, 0.35);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
 
   &::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+    background: linear-gradient(
+      120deg,
+      transparent 30%,
+      color-mix(in srgb, var(--gold) 55%, transparent) 50%,
+      transparent 70%
+    );
     transform: translateX(-100%);
     transition: transform 0.7s $ease;
   }
 
+  // --bx / --by come from hooks/useTilt.js: the button leans toward the cursor.
   &:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 30px -10px var(--primary);
+    transform: translate(var(--bx, 0px), calc(var(--by, 0px) - 2px));
+    box-shadow:
+      0 14px 30px -10px var(--primary),
+      inset 0 0 0 1px var(--gold),
+      inset 0 1px 0 rgba(255, 240, 200, 0.4);
 
     &::after {
       transform: translateX(100%);
@@ -258,8 +410,8 @@ a {
   background: var(--bg-input);
 
   &:hover:not(:disabled) {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--gold);
+    background: color-mix(in srgb, var(--gold) 10%, transparent);
     transform: translateY(-2px);
   }
 }
@@ -295,7 +447,10 @@ a {
   border: 1px solid var(--border);
   background: var(--bg-input);
   color: var(--text-gray);
-  transition: color 0.25s, border-color 0.25s, transform 0.25s $ease;
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.25s $ease;
 
   svg {
     width: 19px;
@@ -303,8 +458,8 @@ a {
   }
 
   &:hover {
-    color: var(--text);
-    border-color: var(--primary);
+    color: var(--gold);
+    border-color: var(--gold);
     transform: translateY(-1px);
   }
 }
@@ -316,15 +471,18 @@ a {
   border: 1px solid var(--border);
   background: var(--bg-input);
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
 
   &::placeholder {
     color: var(--text-gray);
   }
 
   &:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px var(--primary-soft);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 16%, transparent);
   }
 }
 
@@ -381,18 +539,35 @@ textarea.input {
   }
 
   &.active {
-    color: #fff;
-    background: $gradient;
-    border-color: transparent;
-    box-shadow: 0 6px 18px -8px var(--primary);
+    color: #fff8e8;
+    background: var(--primary);
+    border-color: var(--gold);
+    box-shadow:
+      0 6px 18px -8px var(--primary),
+      inset 0 1px 0 rgba(255, 240, 200, 0.3);
   }
 }
 
 .page-head {
+  position: relative;
   margin-bottom: 28px;
 
   h1 {
     font-size: clamp(26px, 3vw, 34px);
+  }
+
+  // A short band of ram's horns under every page title.
+  &::after {
+    content: "";
+    display: inline-block; // follows the head's text-align (left on most pages, centered on some)
+    vertical-align: top;
+    width: 112px;
+    height: 12px;
+    margin-top: 12px;
+    background: linear-gradient(90deg, var(--gold), var(--primary));
+    -webkit-mask: $orn-band left center / 24px 12px repeat-x;
+    mask: $orn-band left center / 24px 12px repeat-x;
+    animation: bandIn 1s $ease 0.3s backwards;
   }
 
   p {
@@ -409,7 +584,7 @@ textarea.input {
   > svg {
     width: 48px;
     height: 48px;
-    color: var(--primary);
+    color: var(--gold);
     margin-bottom: 14px;
     animation: float 4s ease-in-out infinite;
   }
@@ -447,7 +622,9 @@ textarea.input {
   box-shadow: var(--shadow);
   font-size: 14px;
   font-weight: 500;
-  animation: toastIn 0.45s $ease backwards, toastOut 0.4s ease 2.3s forwards;
+  animation:
+    toastIn 0.45s $ease backwards,
+    toastOut 0.4s ease 2.3s forwards;
 
   svg {
     width: 18px;
@@ -457,17 +634,25 @@ textarea.input {
 }
 
 /* ---------- Motion ---------- */
+// Pages unroll like a felt carpet: top to bottom, with a gold seam running down the edge.
 .page {
-  animation: pageIn 0.55s $ease backwards;
+  animation: unroll 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+// Titles rise out of a gold thread: the letters come up from below the line.
+.page h1,
+.reveal.visible h2 {
+  animation: riseTitle 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
+}
+
+// Cards rise one after another like sparks over a fire, with a short gold glow.
 .stagger > * {
-  animation: fadeUp 0.6s $ease backwards;
+  animation: emberIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @for $i from 1 through 14 {
   .stagger > *:nth-child(#{$i}) {
-    animation-delay: #{$i * 0.055}s;
+    animation-delay: #{0.06 + $i * 0.06}s;
   }
 }
 
@@ -484,15 +669,53 @@ textarea.input {
 @keyframes revealUp {
   from {
     opacity: 0;
-    transform: translateY(34px);
+    transform: translateY(40px) scale(0.98);
+    clip-path: inset(0 0 100% 0 round 18px);
   }
 }
 
-@keyframes pageIn {
+@keyframes unroll {
+  from {
+    opacity: 0.2;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 -40px 0);
+    transform: none;
+  }
+}
+
+@keyframes riseTitle {
   from {
     opacity: 0;
-    transform: translateY(14px);
-    filter: blur(4px);
+    transform: translateY(0.5em);
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+  }
+}
+
+@keyframes emberIn {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.96);
+    filter: brightness(1.6) sepia(0.5);
+  }
+
+  60% {
+    filter: brightness(1.15) sepia(0.15);
+  }
+}
+
+@keyframes bandIn {
+  from {
+    width: 0;
+    opacity: 0;
   }
 }
 
@@ -577,4 +800,124 @@ textarea.input {
   .reveal {
     opacity: 1;
   }
+}
+
+/* ---------- Shared loaders ---------- */
+.spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  animation: spinAround 0.7s linear infinite;
+}
+
+.page-loader {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+  color: var(--gold);
+
+  .spinner {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+.spin {
+  animation: spinAround 0.9s linear infinite;
+}
+
+@keyframes spinAround {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.crash-screen {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding: 20px;
+
+  .empty-state {
+    max-width: 460px;
+  }
+
+  .crash-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
+
+.sidebar .admin-link svg {
+  color: #f59e0b;
+}
+
+/* ---------- Plans: locked features ---------- */
+.pro-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: $gradient;
+  vertical-align: middle;
+
+  svg {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+.tool-card.locked {
+  .tool-icon,
+  h3,
+  p {
+    opacity: 0.55;
+  }
+}
+
+.modes-pop button.locked {
+  opacity: 0.7;
+}
+
+.usage-meter {
+  font-weight: 600;
+
+  &.plan-pro,
+  &.plan-team {
+    color: var(--gold);
+  }
+}
+
+.limit-btn {
+  margin-top: 12px;
+  display: inline-flex;
+  gap: 6px;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.plan-until {
+  margin: 6px 0 12px;
+  line-height: 1.4;
+  font-size: 13px;
+  color: var(--text-gray);
+}
+
+.popular-tag.current-tag {
+  background: #10b981;
 }

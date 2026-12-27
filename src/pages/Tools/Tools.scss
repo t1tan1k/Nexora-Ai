@@ -65,7 +65,7 @@
 
     &:hover,
     &:focus-visible {
-      transform: translateY(-6px);
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
       border-color: color-mix(in srgb, var(--tool) 55%, transparent);
       box-shadow: 0 22px 44px -22px var(--tool);
     }

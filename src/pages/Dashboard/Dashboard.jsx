@@ -31,28 +31,28 @@ function Dashboard() {
       value: chats.length,
       sub: d.stats.chatsSub,
       icon: MessageSquare,
-      color: '#8b5cf6',
+      color: '#c0392b',
     },
     {
       label: d.stats.sent,
       value: sent,
       sub: d.stats.sentSub,
       icon: Send,
-      color: '#22d3ee',
+      color: '#d4a017',
     },
     {
       label: d.stats.replies,
       value: replies,
       sub: d.stats.repliesSub,
       icon: Bot,
-      color: '#ec4899',
+      color: '#1f8a9a',
     },
     {
       label: d.stats.saved,
       value: favorites.length,
       sub: d.stats.savedSub(TOOLS.length),
       icon: Star,
-      color: '#f59e0b',
+      color: '#3f8f4f',
     },
   ]
 

@@ -14,7 +14,18 @@ export function timeAgo(ts, t) {
   const d = Math.floor(h / 24)
   if (d === 1) return t.time.yesterday
   if (d < 7) return t.time.days(d)
-  return new Date(ts).toLocaleDateString(t.locale)
+  return shortDate(ts, t.locale)
+}
+
+/** 27.01.2027 — written out by hand for Kyrgyz, because some browsers (Safari) format 'ky-KG' dates wrongly. */
+export function shortDate(value, locale) {
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return '—'
+  if (!locale || locale.startsWith('ky')) {
+    const pad = (n) => String(n).padStart(2, '0')
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`
+  }
+  return d.toLocaleDateString(locale)
 }
 
 /** 'night' | 'morning' | 'afternoon' | 'evening' */

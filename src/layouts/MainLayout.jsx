@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from '../components/Sidebar/Sidebar'
 import Header from '../components/Header/Header'
 import Background from '../components/Background/Background'
+import ErrorBoundary from '../components/System/ErrorBoundary'
+import PageLoader from '../components/System/PageLoader'
 
 function MainLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -22,7 +24,11 @@ function MainLayout() {
 
         <main className="app-main">
           <div className="page" key={location.key}>
-            <Outlet />
+            <ErrorBoundary>
+              <Suspense fallback={<PageLoader />}>
+                <Outlet />
+              </Suspense>
+            </ErrorBoundary>
           </div>
         </main>
       </div>

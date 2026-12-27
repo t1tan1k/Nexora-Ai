@@ -1,0 +1,519 @@
+@use '../../styles/variables' as *;
+
+.checkout {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.test-banner {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px dashed rgba(245, 158, 11, 0.5);
+
+  span {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #111;
+    background: #f59e0b;
+  }
+}
+
+[data-theme='light'] .test-banner {
+  color: #92400e;
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.checkout-pay,
+.checkout-summary {
+  padding: 26px;
+  border-radius: 22px;
+}
+
+.checkout-pay h1 {
+  font-size: 26px;
+  margin-bottom: 18px;
+}
+
+.method-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 22px;
+  border-radius: 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    font-weight: 600;
+    color: var(--text-gray);
+    transition: all 0.25s $ease;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    &.active {
+      color: #fff;
+      background: $gradient;
+      box-shadow: 0 8px 24px -12px var(--primary);
+    }
+  }
+}
+
+.card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    > span {
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    &.has-error .input {
+      border-color: #f87171;
+    }
+  }
+
+  .field-error {
+    color: #f87171;
+    font-size: 12.5px;
+  }
+
+  .mono {
+    font-family: 'Montserrat', ui-monospace, monospace;
+    letter-spacing: 0.08em;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .test-cards {
+    font-size: 12.5px;
+    color: var(--text-gray);
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-input);
+  }
+}
+
+.pay-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 14px;
+  font-size: 15px;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+/* 3D card */
+.card-3d {
+  position: relative;
+  width: min(360px, 100%);
+  aspect-ratio: 1.586;
+  margin: 0 auto 6px;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  transition: transform 0.7s $ease;
+
+  &.flipped {
+    transform: rotateY(180deg);
+  }
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  padding: 22px;
+  color: #fff;
+  backface-visibility: hidden;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 85% 0%, rgba(255, 255, 255, 0.35), transparent 45%),
+    linear-gradient(135deg, var(--primary), var(--secondary));
+  box-shadow: 0 24px 50px -24px var(--primary);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.25) 45%, transparent 60%);
+    background-size: 250% 100%;
+    animation: cardShine 5s ease-in-out infinite;
+  }
+
+  &.back {
+    transform: rotateY(180deg);
+    padding: 0;
+  }
+}
+
+.card-3d.visa .card-face {
+  background:
+    radial-gradient(circle at 85% 0%, rgba(255, 255, 255, 0.3), transparent 45%),
+    linear-gradient(135deg, #1a1f71, #3b5bdb);
+}
+
+.card-3d.mastercard .card-face {
+  background:
+    radial-gradient(circle at 85% 0%, rgba(255, 255, 255, 0.25), transparent 45%),
+    linear-gradient(135deg, #2b2b2b, #eb001b 140%);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .chip {
+    width: 42px;
+    height: 32px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #f5d27a, #b8892d);
+  }
+
+  .brand {
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+}
+
+.card-number {
+  margin-top: 28px;
+  font: 600 clamp(17px, 4.6vw, 22px) / 1 'Montserrat', monospace;
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.card-bottom {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  opacity: 0.92;
+}
+
+.test-stamp {
+  position: absolute;
+  top: 50%;
+  right: -34px;
+  padding: 3px 40px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #111;
+  background: #f59e0b;
+  transform: rotate(35deg);
+}
+
+.stripe {
+  display: block;
+  height: 44px;
+  margin-top: 24px;
+  background: #111;
+}
+
+.cvc-box {
+  display: block;
+  width: 70%;
+  margin: 18px 0 0 22px;
+  padding: 8px 12px;
+  text-align: right;
+  color: #111;
+  background: repeating-linear-gradient(45deg, #fff, #fff 6px, #eee 6px, #eee 12px);
+  border-radius: 4px;
+}
+
+/* QR */
+.qr-pay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+
+  p {
+    color: var(--text-gray);
+    font-size: 14px;
+  }
+}
+
+.qr-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 244px;
+  height: 244px;
+  padding: 12px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 0 0 6px var(--primary-soft), 0 20px 50px -20px var(--primary);
+  overflow: hidden;
+
+  img {
+    display: block;
+    border-radius: 8px;
+  }
+
+  .qr-scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    box-shadow: 0 0 14px var(--primary);
+    animation: qrScan 2.4s ease-in-out infinite;
+  }
+
+  &.expired {
+    img {
+      opacity: 0.15;
+      filter: blur(2px);
+    }
+
+    .qr-scan {
+      display: none;
+    }
+  }
+}
+
+.qr-timer {
+  font-weight: 600;
+
+  &.expired {
+    color: #f87171 !important;
+  }
+}
+
+/* Summary */
+.checkout-summary {
+  position: sticky;
+  top: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  h2 {
+    font-size: 18px;
+  }
+
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--bg-input);
+
+    button {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-gray);
+
+      &.active {
+        color: #fff;
+        background: $gradient;
+      }
+    }
+  }
+}
+
+.sum-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+
+  > span:first-child {
+    color: var(--text-gray);
+  }
+}
+
+.plan-tag {
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+  background: var(--bg-input);
+
+  &.pro,
+  &.team {
+    color: #fff;
+    background: $gradient;
+  }
+}
+
+.sum-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+
+  strong {
+    font-size: 30px;
+
+    small {
+      font-size: 14px;
+      color: var(--text-gray);
+      font-weight: 500;
+    }
+  }
+}
+
+.secure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-gray);
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: #22c55e;
+  }
+}
+
+/* Success */
+.checkout-success {
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 40px 28px;
+  border-radius: 24px;
+  text-align: center;
+
+  h1 {
+    font-size: 28px;
+    margin: 18px 0 8px;
+  }
+
+  p {
+    color: var(--text-gray);
+  }
+
+  .order-no {
+    margin-top: 10px;
+    font-size: 13px;
+    font-family: 'Montserrat', monospace;
+  }
+}
+
+.success-burst {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 90px;
+  height: 90px;
+
+  > svg {
+    width: 72px;
+    height: 72px;
+    color: #22c55e;
+    animation: pop 0.6s $ease backwards;
+  }
+
+  i {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: hsl(calc(var(--i) * 30), 90%, 65%);
+    animation: burst 1s $ease forwards;
+    transform: rotate(calc(var(--i) * 30deg)) translateY(0);
+  }
+}
+
+.success-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+@keyframes burst {
+  to {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 30deg)) translateY(-70px);
+  }
+}
+
+@keyframes qrScan {
+  0%,
+  100% {
+    top: 8%;
+  }
+
+  50% {
+    top: 90%;
+  }
+}
+
+@keyframes cardShine {
+  0%,
+  60% {
+    background-position: 150% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (max-width: $tablet) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-summary {
+    position: static;
+    order: -1;
+  }
+}

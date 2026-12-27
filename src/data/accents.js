@@ -1,10 +1,20 @@
+// Nomad palettes: a felt color plus gold, like shyrdak carpets. The first one is the default.
+// `soft` (optional) is the tint for active chips and tabs; a near-black felt needs a gold tint instead.
 export const ACCENTS = {
-  violet: { name: 'Violet', primary: '#8b5cf6', secondary: '#22d3ee' },
-  blue: { name: 'Ocean', primary: '#3b82f6', secondary: '#22d3ee' },
-  pink: { name: 'Rose', primary: '#ec4899', secondary: '#a855f7' },
-  emerald: { name: 'Emerald', primary: '#10b981', secondary: '#22d3ee' },
-  orange: { name: 'Sunset', primary: '#f97316', secondary: '#ec4899' },
+  kara: { name: 'Kara', primary: '#1b1311', secondary: '#d4a017', soft: 'rgba(212, 160, 23, 0.14)' },
+  kyzyl: { name: 'Kyzyl', primary: '#c0392b', secondary: '#d4a017' },
+  asman: { name: 'Asman', primary: '#1f8a9a', secondary: '#d4a017' },
+  jashyl: { name: 'Jashyl', primary: '#3f8f4f', secondary: '#e0b341' },
+  kok: { name: 'Kok', primary: '#3654a8', secondary: '#d4a017' },
+  kun: { name: 'Kun', primary: '#e07b24', secondary: '#b3261e' },
+  kyzgaldak: { name: 'Kyzgaldak', primary: '#d63a5e', secondary: '#e0b341' },
+  issykkul: { name: 'Issyk-Kul', primary: '#2b7bb9', secondary: '#5fd3c4' },
+  archa: { name: 'Archa', primary: '#2f5d3a', secondary: '#c9a227' },
+  kumush: { name: 'Kumush', primary: '#7d8590', secondary: '#d9d4c7' },
+  tun: { name: 'Tun', primary: '#5b3f8f', secondary: '#d4a017' },
 }
+
+export const DEFAULT_ACCENT = 'kara'
 
 export function hexToRgba(hex, alpha) {
   const n = parseInt(hex.slice(1), 16)

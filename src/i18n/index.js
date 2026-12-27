@@ -1,8 +1,11 @@
 import en from './en'
 import ru from './ru'
 import kg from './kg'
+import { FEATURES } from './features'
 
-export const DICTS = { en, ru, kg }
+// Base dictionaries + the per-feature texts (each feature file holds all three languages).
+const merge = (code, base) => Object.assign({}, base, ...FEATURES.map((f) => f[code]))
+export const DICTS = { en: merge('en', en), ru: merge('ru', ru), kg: merge('kg', kg) }
 
 export const LANGS = [
   { code: 'kg', short: 'KG', label: 'Кыргызча', flag: '🇰🇬', html: 'ky' },

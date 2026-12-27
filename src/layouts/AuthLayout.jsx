@@ -1,9 +1,11 @@
+import { Suspense } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ArrowLeft, Bot, Sparkles } from 'lucide-react'
 import LogoMark from '../components/Logo/LogoMark'
 import Background from '../components/Background/Background'
 import LangSwitch from '../components/LangSwitch/LangSwitch'
 import { useApp } from '../hooks/useApp'
+import PageLoader from '../components/System/PageLoader'
 import '../pages/Auth/Auth.scss'
 
 function AuthLayout() {
@@ -12,7 +14,7 @@ function AuthLayout() {
 
   return (
     <div className="auth-layout">
-      <Background />
+      <Background vivid />
 
       <aside className="auth-visual">
         <Link to="/" className="auth-logo">
@@ -53,8 +55,11 @@ function AuthLayout() {
           </Link>
           <LangSwitch />
         </div>
-        <div className="auth-card glass page" key={location.pathname}>
-          <Outlet />
+        <div className="auth-card glass ornate page" key={location.pathname}>
+          <span className="orn-corners" aria-hidden="true" />
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>

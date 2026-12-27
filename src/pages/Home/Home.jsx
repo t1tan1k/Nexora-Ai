@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bot, Code2, Globe, Languages, Lock, Menu, MessageSquare, PenLine, Shield, Sparkles, X, Zap } from 'lucide-react'
-import LogoMark from '../../components/Logo/LogoMark'
+import { ArrowRight, Code2, Globe, Languages, Lock, MessageSquare, PenLine, Shield, Sparkles, Zap } from 'lucide-react'
+import SiteNav from '../../components/Site/SiteNav'
+import SiteFooter from '../../components/Site/SiteFooter'
+import { OrnamentDivider, Tunduk } from '../../components/Nomad/Ornaments'
 import Background from '../../components/Background/Background'
-import ParticleNetwork from '../../components/ParticleNetwork/ParticleNetwork'
 import CountUp from '../../components/CountUp/CountUp'
-import LangSwitch from '../../components/LangSwitch/LangSwitch'
 import { useApp } from '../../hooks/useApp'
 import { useReveal } from '../../hooks/useReveal'
 import { spotlightMove } from '../../utils/helpers'
@@ -57,67 +57,18 @@ function resetTilt(e) {
   e.currentTarget.style.setProperty('--rx', '0deg')
 }
 
-function Logo() {
-  return (
-    <Link to="/" className="home-logo">
-      <span className="logo-icon">
-        <LogoMark />
-      </span>
-      Nexora <span className="gradient-text">AI</span>
-    </Link>
-  )
-}
-
 function Home() {
   const { t, lang } = useApp()
   const h = t.home
-  const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
   useReveal()
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   return (
     <div className="home">
-      <Background />
+      <Background vivid />
 
-      <nav className={`home-nav ${scrolled ? 'scrolled' : ''}`}>
-        <Logo />
-
-        <div className={`home-links ${menuOpen ? 'open' : ''}`}>
-          <a href="#features" onClick={() => setMenuOpen(false)}>
-            {t.nav.features}
-          </a>
-          <a href="#how" onClick={() => setMenuOpen(false)}>
-            {t.nav.how}
-          </a>
-          <Link to="/pricing">{t.nav.pricing}</Link>
-          <Link to="/tools">{t.nav.tools}</Link>
-          <div className="home-links-auth">
-            <Link to="/login" className="btn btn-ghost btn-sm">
-              {t.common.logIn}
-            </Link>
-            <Link to="/signup" className="btn btn-primary btn-sm">
-              {t.common.getStarted}
-            </Link>
-          </div>
-        </div>
-
-        <div className="home-nav-tools">
-          <LangSwitch />
-          <button className="icon-btn home-menu" onClick={() => setMenuOpen((o) => !o)} aria-label={t.header.openMenu}>
-            {menuOpen ? <X /> : <Menu />}
-          </button>
-        </div>
-      </nav>
+      <SiteNav anchors />
 
       <section className="hero">
-        <ParticleNetwork className="hero-canvas" />
-
         <div className="hero-content" key={lang}>
           <span className="hero-badge">
             <Sparkles /> {h.badge}
@@ -138,47 +89,52 @@ function Home() {
           </div>
         </div>
 
-        <div className="hero-visual" onMouseMove={tilt} onMouseLeave={resetTilt}>
-          <div className="mock-window glass">
-            <div className="mock-top">
-              <span />
-              <span />
-              <span />
-              <p>Nexora AI</p>
-            </div>
-            <div className="mock-body" key={lang}>
-              <div className="mock-msg user">{h.mockUser}</div>
-              <div className="mock-msg ai">
-                <Bot />
-                <div>
-                  <p>{h.mockAi1}</p>
-                  <p>{h.mockAi2}</p>
+        <div className="hero-stage">
+          <Tunduk className="hero-tunduk" />
+          <div className="hero-visual" onMouseMove={tilt} onMouseLeave={resetTilt}>
+            <div className="mock-window glass">
+              <div className="mock-top">
+                <span />
+                <span />
+                <span />
+                <p>Nexora AI</p>
+              </div>
+              <div className="mock-body" key={lang}>
+                <div className="mock-msg user">{h.mockUser}</div>
+                <div className="mock-msg ai">
+                  <Tunduk />
+                  <div>
+                    <p>{h.mockAi1}</p>
+                    <p>{h.mockAi2}</p>
+                  </div>
+                </div>
+                <div className="mock-typing">
+                  <span />
+                  <span />
+                  <span />
                 </div>
               </div>
-              <div className="mock-typing">
-                <span />
-                <span />
-                <span />
+              <div className="mock-input">
+                {h.mockInput}{' '}
+                <span className="mock-send">
+                  <ArrowRight />
+                </span>
               </div>
             </div>
-            <div className="mock-input">
-              {h.mockInput}{' '}
-              <span className="mock-send">
-                <ArrowRight />
-              </span>
-            </div>
-          </div>
 
-          {h.chips.map((chip, i) => {
-            const Icon = CHIP_ICONS[i]
-            return (
-              <div key={i} className={`float-chip chip-${i + 1}`}>
-                <Icon /> {chip}
-              </div>
-            )
-          })}
+            {h.chips.map((chip, i) => {
+              const Icon = CHIP_ICONS[i]
+              return (
+                <div key={i} className={`float-chip chip-${i + 1}`}>
+                  <Icon /> {chip}
+                </div>
+              )
+            })}
+          </div>
         </div>
       </section>
+
+      <OrnamentDivider className="home-divider" />
 
       <div className="marquee" aria-hidden="true">
         <div className="marquee-track">
@@ -241,6 +197,8 @@ function Home() {
         </div>
       </section>
 
+      <OrnamentDivider className="home-divider" />
+
       <section className="section">
         <div className="cta-band gradient-border reveal">
           <div className="cta-glow" />
@@ -257,18 +215,7 @@ function Home() {
         </div>
       </section>
 
-      <footer className="home-footer">
-        <Logo />
-        <div className="footer-links">
-          <Link to="/tools">{t.nav.tools}</Link>
-          <Link to="/pricing">{t.nav.pricing}</Link>
-          <Link to="/chat">{t.nav.chat}</Link>
-          <Link to="/login">{t.common.logIn}</Link>
-        </div>
-        <p>
-          © {new Date().getFullYear()} Nexora AI. {h.rights}
-        </p>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

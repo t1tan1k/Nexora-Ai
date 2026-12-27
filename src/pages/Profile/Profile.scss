@@ -1,7 +1,8 @@
 @use "../../styles/variables" as *;
 
 .profile {
-  max-width: 920px;
+  max-width: 1040px;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -12,13 +13,34 @@
   }
 
   .profile-banner {
-    height: 150px;
-    background: linear-gradient(120deg, var(--primary), var(--secondary), #ec4899, var(--primary));
+    position: relative;
+    height: 170px;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--season-bg);
     background-size: 300% 300%;
-    animation: gradientShift 10s ease infinite;
+    animation: gradientShift 14s ease infinite;
+    transition: background 0.8s;
+
+    // Scenery silhouette: hills along the bottom.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 60px;
+      background: var(--season-ground);
+      clip-path: polygon(0 70%, 12% 45%, 26% 62%, 40% 30%, 55% 58%, 70% 38%, 84% 60%, 100% 40%, 100% 100%, 0 100%);
+      opacity: 0.9;
+    }
   }
 
   .profile-info {
+    // Above the banner: only the avatar overlaps it, the name and email sit below it.
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: flex-end;
     gap: 20px;
@@ -35,7 +57,7 @@
     border-radius: 50%;
     background: $gradient;
     color: #fff;
-    font-family: "Space Grotesk", sans-serif;
+    font-family: "Montserrat", sans-serif;
     font-size: 38px;
     font-weight: 700;
     border: 5px solid var(--bg-elevated);
@@ -44,6 +66,7 @@
   }
 
   .profile-text {
+    padding-top: 54px;
     padding-bottom: 6px;
     min-width: 0;
 
@@ -76,7 +99,7 @@
 
   .profile-stats {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 16px;
   }
 
@@ -94,12 +117,12 @@
     svg {
       width: 22px;
       height: 22px;
-      color: var(--primary);
+      color: var(--gold);
       margin-bottom: 6px;
     }
 
     strong {
-      font-family: "Space Grotesk", sans-serif;
+      font-family: "Montserrat", sans-serif;
       font-size: 30px;
     }
 
@@ -158,6 +181,10 @@
       padding: 0 20px;
     }
 
+    .profile-text {
+      padding-top: 0;
+    }
+
     .profile-bio {
       padding: 16px 20px 0;
     }
@@ -169,5 +196,374 @@
     .profile-form .form-grid {
       grid-template-columns: 1fr;
     }
+  }
+}
+
+/* ---------- Seasons ---------- */
+.profile {
+  --season-bg: linear-gradient(120deg, #1e3a8a, #6366f1, #93c5fd, #1e3a8a);
+  --season-ground: linear-gradient(180deg, #f8fafc, #cbd5e1);
+  --season-accent: #93c5fd;
+
+  &.season-spring {
+    --season-bg: linear-gradient(120deg, #be185d, #f472b6, #86efac, #be185d);
+    --season-ground: linear-gradient(180deg, #4ade80, #15803d);
+    --season-accent: #f9a8d4;
+  }
+
+  &.season-summer {
+    --season-bg: linear-gradient(120deg, #f59e0b, #fb7185, #0ea5e9, #f59e0b);
+    --season-ground: linear-gradient(180deg, #facc15, #ca8a04);
+    --season-accent: #fde047;
+  }
+
+  &.season-autumn {
+    --season-bg: linear-gradient(120deg, #7c2d12, #ea580c, #facc15, #7c2d12);
+    --season-ground: linear-gradient(180deg, #b45309, #78350f);
+    --season-accent: #fb923c;
+  }
+
+  > *:not(.season-canvas) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.season-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.season-greet {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+
+  svg {
+    width: 16px;
+    height: 16px;
+    animation: float 4s ease-in-out infinite;
+  }
+}
+
+.season-picker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(8px);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.8);
+    transition: all 0.25s $ease;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    &:hover {
+      color: #fff;
+    }
+
+    &.active {
+      color: #111;
+      background: #fff;
+    }
+  }
+}
+
+.profile .profile-avatar {
+  position: relative;
+  isolation: isolate;
+
+  > span {
+    position: absolute;
+    inset: -5px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: $gradient;
+    border: 5px solid var(--bg-elevated);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -9px;
+    border-radius: 50%;
+    background: conic-gradient(from var(--angle), var(--season-accent), transparent 30%, var(--primary), transparent 70%, var(--season-accent));
+    animation: rotateAngle 6s linear infinite;
+    z-index: -1;
+  }
+}
+
+.profile .profile-text h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.plan-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+  background: var(--bg-input);
+  color: var(--text-gray);
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  &.pro,
+  &.team {
+    color: #fff6e3;
+    background: linear-gradient(135deg, var(--gold), var(--primary));
+  }
+}
+
+.profile .upgrade-btn {
+  margin-left: auto;
+  margin-bottom: 8px;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+.profile-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+      color: var(--gold);
+    }
+  }
+
+  .muted {
+    margin-top: -8px;
+    font-size: 13px;
+    color: var(--text-gray);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    > span {
+      font-size: 13.5px;
+    }
+  }
+
+  .field-input {
+    position: relative;
+
+    > svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      transform: translateY(-50%);
+      color: var(--text-gray);
+    }
+
+    .input {
+      padding-left: 38px;
+      padding-right: 40px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      color: var(--text-gray);
+
+      svg {
+        width: 16px;
+        height: 16px;
+      }
+    }
+  }
+
+  .field-error {
+    color: #f87171;
+    font-size: 12.5px;
+  }
+
+  .row-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+}
+
+.profile .form-error {
+  color: #f87171;
+  font-size: 13.5px;
+}
+
+.heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+
+  span {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    transition: transform 0.15s;
+
+    &:hover {
+      transform: scale(1.3);
+    }
+  }
+}
+
+.heatmap span,
+.heat-legend span {
+  &.l0 {
+    background: var(--bg-input);
+  }
+
+  &.l1 {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+
+  &.l2 {
+    background: color-mix(in srgb, var(--primary) 55%, transparent);
+  }
+
+  &.l3 {
+    background: color-mix(in srgb, var(--primary) 80%, transparent);
+  }
+
+  &.l4 {
+    background: var(--primary);
+    box-shadow: 0 0 8px var(--primary);
+  }
+}
+
+.heat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-gray);
+
+  span {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+}
+
+.profile-columns {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.profile-side {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.order-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 4px 10px;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    background: var(--bg-input);
+
+    em {
+      grid-column: 1 / -1;
+      font-style: normal;
+      font-size: 12px;
+      color: var(--text-gray);
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .profile-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .profile .profile-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .profile .profile-banner {
+    flex-direction: column;
+  }
+
+  .season-picker button span {
+    display: none;
   }
 }

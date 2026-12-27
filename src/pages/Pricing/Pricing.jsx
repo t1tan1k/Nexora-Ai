@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { shortDate } from '../../utils/helpers'
 import { Link } from 'react-router-dom'
 import { Check, ChevronDown, Crown, Rocket, Users } from 'lucide-react'
 import { useApp } from '../../hooks/useApp'
@@ -11,8 +12,18 @@ const PLANS = [
 ]
 
 function Pricing() {
-  const { t } = useApp()
+  const { t, user, plan: current, cancelPlan, showToast } = useApp()
   const p = t.pricing
+  const u = t.planUi
+  const [busy, setBusy] = useState(false)
+
+  async function downgrade() {
+    if (busy || !window.confirm(u.confirmDowngrade)) return
+    setBusy(true)
+    const { error } = await cancelPlan()
+    setBusy(false)
+    showToast(error === 'setup' ? u.setupNeeded : error ? u.failed : u.downgraded)
+  }
   const [yearly, setYearly] = useState(false)
   const [openFaq, setOpenFaq] = useState(0)
   const period = yearly ? 'yearly' : 'monthly'
@@ -39,9 +50,37 @@ function Pricing() {
       <div className="plans stagger">
         {PLANS.map(({ id, icon: Icon, popular, price }) => {
           const plan = p.plans[id]
+          const isCurrent = Boolean(user) && current === id
+          const checkout = `/checkout?plan=${id}&period=${period}`
+          let action
+          if (isCurrent) {
+            action = (
+              <button type="button" className="btn btn-ghost plan-btn current" disabled>
+                <Check /> {u.current}
+              </button>
+            )
+          } else if (id === 'free') {
+            action =
+              user && current !== 'free' ? (
+                <button type="button" className="btn btn-ghost plan-btn" onClick={downgrade} disabled={busy}>
+                  {u.downgrade}
+                </button>
+              ) : (
+                <Link to={user ? '/chat' : '/signup'} className="btn btn-ghost plan-btn">
+                  {plan.cta}
+                </Link>
+              )
+          } else {
+            action = (
+              <Link to={user ? checkout : `/login?next=${encodeURIComponent(checkout)}`} className={`btn ${popular ? 'btn-primary' : 'btn-ghost'} plan-btn`}>
+                {user && current !== 'free' ? u.switchTo(plan.name) : plan.cta}
+              </Link>
+            )
+          }
           return (
-            <div key={id} className={`plan glass ${popular ? 'popular gradient-border' : ''}`}>
-              {popular && <span className="popular-tag">{p.popular}</span>}
+            <div key={id} className={`plan glass ornate ${popular ? 'popular gradient-border' : ''} ${isCurrent ? 'is-current' : ''}`}>
+              <span className="orn-corners" aria-hidden="true" />
+              {isCurrent ? <span className="popular-tag current-tag">{u.currentTag}</span> : popular && <span className="popular-tag">{p.popular}</span>}
               <span className="plan-icon">
                 <Icon />
               </span>
@@ -53,9 +92,8 @@ function Pricing() {
                 <span className="per">{p.perMonth}</span>
               </div>
               <p className="billed">{price[period] === 0 ? p.freeForever : yearly ? p.billedYearly : p.billedMonthly}</p>
-              <Link to="/signup" className={`btn ${popular ? 'btn-primary' : 'btn-ghost'} plan-btn`}>
-                {plan.cta}
-              </Link>
+              {isCurrent && user.planUntil && id !== 'free' && <p className="plan-until">{u.until(shortDate(user.planUntil, t.locale))}</p>}
+              {action}
               <ul>
                 {plan.features.map((f) => (
                   <li key={f}>

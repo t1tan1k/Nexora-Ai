@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { CreditCard, History, LayoutDashboard, LogIn, LogOut, MessageCircle, Rocket, Settings, Sparkles, UserRound, X } from 'lucide-react'
+import { CreditCard, History, LayoutDashboard, LogIn, LogOut, MessageCircle, Rocket, Settings, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react'
 import LogoMark from '../Logo/LogoMark'
 import { useApp } from '../../hooks/useApp'
 import './Sidebar.scss'
@@ -17,8 +17,8 @@ function Sidebar({ open, onClose }) {
   const { user, chats, logout, showToast, t } = useApp()
   const navigate = useNavigate()
 
-  function handleLogout() {
-    logout()
+  async function handleLogout() {
+    await logout()
     onClose()
     showToast(t.auth.toastLogout)
     navigate('/login')
@@ -51,6 +51,11 @@ function Sidebar({ open, onClose }) {
               {badge === 'chats' && chats.length > 0 && <span className="badge">{chats.length}</span>}
             </NavLink>
           ))}
+          {user?.isAdmin && (
+            <NavLink to="/admin" className="nav-link admin-link" onClick={onClose}>
+              <ShieldCheck /> {t.admin.nav}
+            </NavLink>
+          )}
         </nav>
 
         <div className="upgrade-card">

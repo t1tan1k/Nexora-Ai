@@ -13,15 +13,15 @@ function inline(text, keyBase) {
     const key = `${keyBase}-${i}`
     if (!part) return null
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) return <code key={key}>{part.slice(1, -1)}</code>
-    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={key}>{part.slice(2, -2)}</strong>
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) return <strong key={key}>{inline(part.slice(2, -2), key)}</strong>
     const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/)
     if (link)
       return (
         <a key={key} href={link[2]} target="_blank" rel="noopener noreferrer">
-          {link[1]}
+          {inline(link[1], key)}
         </a>
       )
-    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return <em key={key}>{part.slice(1, -1)}</em>
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return <em key={key}>{inline(part.slice(1, -1), key)}</em>
     return part
   })
 }

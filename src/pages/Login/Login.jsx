@@ -1,34 +1,61 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Mail } from 'lucide-react'
 import { useApp } from '../../hooks/useApp'
 import { EMAIL_RE } from '../../utils/helpers'
+import CodeStep from '../Auth/CodeStep'
+import PasswordField from '../Auth/PasswordField'
+import { safeNext } from '../Auth/authUtils'
 
 function Login() {
-  const { login, showToast, t } = useApp()
+  const { signIn, verifyEmailCode, resendSignupCode, showToast, t } = useApp()
   const a = t.auth
+  const o = t.otp
   const navigate = useNavigate()
+  const [params] = useSearchParams()
   const [form, setForm] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
-  const [showPass, setShowPass] = useState(false)
+  const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [confirmEmail, setConfirmEmail] = useState('')
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
+  const email = form.email.trim().toLowerCase()
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const next = {}
-    if (!EMAIL_RE.test(form.email)) next.email = true
-    if (form.password.length < 6) next.password = true
+    if (!EMAIL_RE.test(email)) next.email = true
+    if (!form.password) next.password = true
     setErrors(next)
+    setServerError('')
     if (Object.keys(next).length) return
 
     setLoading(true)
-    setTimeout(() => {
-      login({ email: form.email.trim().toLowerCase() })
-      showToast(a.toastLogin)
-      navigate('/dashboard')
-    }, 700)
+    const { error } = await signIn({ email, password: form.password })
+    setLoading(false)
+    if (error === 'notConfirmed') return setConfirmEmail(email)
+    if (error) return setServerError(o.errors[error] ?? o.errors.unknown)
+    showToast(a.toastLogin)
+    navigate(safeNext(params))
+  }
+
+  if (confirmEmail) {
+    return (
+      <CodeStep
+        email={confirmEmail}
+        onVerify={async (token) => {
+          const res = await verifyEmailCode({ email: confirmEmail, token })
+          if (!res.error) {
+            showToast(o.verified)
+            navigate(safeNext(params))
+          }
+          return res
+        }}
+        onResend={() => resendSignupCode(confirmEmail)}
+        onBack={() => setConfirmEmail('')}
+      />
+    )
   }
 
   return (
@@ -47,24 +74,15 @@ function Login() {
         {errors.email && <small className="field-error">{a.errors.email}</small>}
       </label>
 
-      <label className={`field ${errors.password ? 'has-error' : ''}`}>
-        <span>{a.password}</span>
-        <div className="field-input">
-          <Lock />
-          <input
-            type={showPass ? 'text' : 'password'}
-            className="input"
-            placeholder="••••••••"
-            value={form.password}
-            onChange={set('password')}
-            autoComplete="current-password"
-          />
-          <button type="button" className="eye-btn" onClick={() => setShowPass((s) => !s)} aria-label={a.showPassword}>
-            {showPass ? <EyeOff /> : <Eye />}
-          </button>
-        </div>
-        {errors.password && <small className="field-error">{a.errors.password}</small>}
-      </label>
+      <PasswordField label={a.password} value={form.password} onChange={set('password')} error={errors.password && t.otp.errors.invalidLogin} />
+
+      <div className="auth-row">
+        <Link to="/forgot" state={{ email }} className="link-btn">
+          {o.forgot}
+        </Link>
+      </div>
+
+      {serverError && <p className="form-error">{serverError}</p>}
 
       <button type="submit" className="btn btn-primary auth-submit" disabled={loading}>
         {loading ? (
@@ -75,8 +93,6 @@ function Login() {
           </>
         )}
       </button>
-
-      <p className="auth-note">{a.demoNote}</p>
 
       <p className="auth-switch">
         {a.noAccount} <Link to="/signup">{a.signupLink}</Link>
