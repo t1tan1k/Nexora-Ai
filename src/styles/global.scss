@@ -860,3 +860,13 @@ body {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+
+/* ---------- Content never grows wider than the screen ---------- */
+// Flex and grid children default to min-width: auto, so one long line (a chat title) made the
+// whole column wider than the phone. min-width: 0 lets them shrink and the text gets cut instead.
+.main-content,
+.app-main,
+.page {
+  min-width: 0;
+  max-width: 100%;
+}

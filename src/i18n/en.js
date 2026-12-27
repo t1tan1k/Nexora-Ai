@@ -15,6 +15,7 @@ const en = {
     copied: 'Copied',
   },
   nav: {
+    home: 'Home',
     homeShort: 'Home',
     menu: 'Menu',
     dashboard: 'Dashboard',

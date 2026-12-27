@@ -476,3 +476,38 @@
     }
   }
 }
+
+/* ---------- Grids fit the phone ---------- */
+.dashboard {
+  min-width: 0;
+
+  .stats-grid > *,
+  .dash-grid > *,
+  .quick-list > * {
+    min-width: 0;
+  }
+
+  .recent-item,
+  .r-meta,
+  .quick-card {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 1200px) {
+  .dashboard .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .dashboard .dash-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard .quick-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

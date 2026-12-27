@@ -1747,3 +1747,85 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+/* ---------- Chat pinned to the visible area (iPhone keyboard) ---------- */
+.main-layout.full-screen {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--chat-top, 0px);
+  height: var(--chat-h, 100dvh);
+}
+
+.chat-head {
+  top: env(safe-area-inset-top, 0px);
+}
+
+.chat-messages {
+  padding-top: calc(64px + env(safe-area-inset-top, 0px));
+}
+
+/* ---------- Claude-like empty chat ---------- */
+.chat-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 0;
+
+  .welcome-mark {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    color: var(--primary);
+    animation: welcomeIn 0.6s $ease backwards;
+
+    svg {
+      width: 52px;
+      height: 52px;
+    }
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(26px, 6vw, 36px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    animation: welcomeIn 0.6s 0.08s $ease backwards;
+  }
+
+  > p {
+    margin: 0;
+    color: var(--text-gray);
+  }
+
+  .chat-plan-pill {
+    animation: welcomeIn 0.6s 0.16s $ease backwards;
+  }
+
+  .suggestions {
+    margin-top: 18px;
+    width: 100%;
+  }
+}
+
+// Phones: just the mark, the question and the plan, like Claude. The composer waits below.
+@media (max-width: $mobile) {
+  .chat-welcome {
+    margin: auto 0;
+
+    .suggestions {
+      display: none;
+    }
+  }
+}
+
+@keyframes welcomeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

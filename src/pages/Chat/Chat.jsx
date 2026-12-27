@@ -3,12 +3,13 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   Check,
   ChevronDown,
-  Crown,
   Code2,
   Copy,
   CreditCard,
+  Crown,
   FileText,
   History,
+  House,
   Languages,
   LayoutDashboard,
   Lightbulb,
@@ -19,8 +20,8 @@ import {
   Plus,
   Settings,
   ShieldCheck,
-  SquarePen,
   Sparkles,
+  SquarePen,
   Trash2,
   UserRound,
   X,
@@ -41,6 +42,7 @@ const SUGGESTION_ICONS = [Code2, PenLine, Languages, Lightbulb]
 
 // Site links in the chat's burger menu (the chat page has no app sidebar).
 const SITE_LINKS = [
+  { to: '/', icon: House, key: 'home', end: true },
   { to: '/dashboard', icon: LayoutDashboard, key: 'dashboard' },
   { to: '/tools', icon: Sparkles, key: 'tools' },
   { to: '/history', icon: History, key: 'history' },
@@ -112,23 +114,34 @@ function Chat() {
   const [stream, setStream] = useState(null)
   const [panelOpen, setPanelOpen] = useState(false)
 
-  // iPhone: the keyboard does not shrink the page, so the chat sizes itself to the visible area
-  // (visualViewport) and the page is held at the top. The composer then sits right above the keyboard.
+  // iPhone: the keyboard does not shrink the page; Safari scrolls it instead, which pushed the chat up
+  // and left the composer in the middle. The chat layer is fixed to the visible area (visualViewport):
+  // same top and height, so the header stays on top and the composer sits right above the keyboard.
   useEffect(() => {
     const vv = window.visualViewport
     if (!vv) return
     const root = document.documentElement
+    let frame = 0
     const update = () => {
-      root.style.setProperty('--chat-h', `${Math.round(vv.height)}px`)
-      if (window.scrollY !== 0) window.scrollTo(0, 0)
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        // If the latest message was in view, keep it in view when the keyboard opens or closes.
+        const list = messagesRef.current
+        const atBottom = list ? list.scrollHeight - list.scrollTop - list.clientHeight < 60 : false
+        root.style.setProperty('--chat-h', `${Math.round(vv.height)}px`)
+        root.style.setProperty('--chat-top', `${Math.max(0, Math.round(vv.offsetTop))}px`)
+        if (atBottom) requestAnimationFrame(() => list.scrollTo({ top: list.scrollHeight }))
+      })
     }
     update()
     vv.addEventListener('resize', update)
     vv.addEventListener('scroll', update)
     return () => {
+      cancelAnimationFrame(frame)
       vv.removeEventListener('resize', update)
       vv.removeEventListener('scroll', update)
       root.style.removeProperty('--chat-h')
+      root.style.removeProperty('--chat-top')
     }
   }, [])
   const [titleMenu, setTitleMenu] = useState(false)
@@ -415,8 +428,8 @@ function Chat() {
         </div>
 
         <nav className="panel-links">
-          {SITE_LINKS.map(({ to, icon: Icon, key }) => (
-            <NavLink key={to} to={to}>
+          {SITE_LINKS.map(({ to, icon: Icon, key, end }) => (
+            <NavLink key={to} to={to} end={end}>
               <Icon /> {t.nav[key]}
             </NavLink>
           ))}
@@ -492,13 +505,7 @@ function Chat() {
                   </div>
                 )}
               </div>
-            ) : (
-              plan === 'free' && (
-                <Link to="/pricing" className="chat-plan-pill">
-                  {c.freePlan} · <b>{c.upgrade}</b>
-                </Link>
-              )
-            )}
+            ) : null}
           </div>
 
           <div className="chat-head-side end" />
@@ -507,11 +514,17 @@ function Chat() {
         <div className="chat-messages" ref={messagesRef}>
           {messages.length === 0 && !typingHere && !streamHere ? (
             <div className="chat-welcome">
-              <div className="orb">
-                <LogoMark className="thinking" />
-              </div>
+              <span className="welcome-mark">
+                <LogoMark />
+              </span>
               <h1>{c.help(user?.name.split(' ')[0])}</h1>
-              <p>{c.helpSub}</p>
+              {plan === 'free' ? (
+                <Link to="/pricing" className="chat-plan-pill">
+                  {c.freePlan} · <b>{c.upgrade}</b>
+                </Link>
+              ) : (
+                <p>{c.helpSub}</p>
+              )}
               <div className="suggestions stagger" key={lang}>
                 {c.suggestions.map(({ title, prompt }, i) => {
                   const Icon = SUGGESTION_ICONS[i]
