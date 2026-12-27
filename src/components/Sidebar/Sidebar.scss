@@ -1,4 +1,5 @@
 @use "../../styles/variables" as *;
+@use "../../styles/ornaments" as *;
 
 .sidebar {
   position: sticky;
@@ -10,11 +11,40 @@
   display: flex;
   flex-direction: column;
   padding: 22px 16px;
-  background: var(--bg-card);
+  // Felt panel: a red glow at the top, like a hanging tush kiyiz.
+  background:
+    radial-gradient(
+      120% 40% at 50% 0%,
+      color-mix(in srgb, var(--primary) 22%, transparent),
+      transparent 70%
+    ),
+    var(--bg-card);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   border-right: 1px solid var(--border);
   overflow-y: auto;
+
+  // A woven band of ram's horns along the edge.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 3px;
+    width: 12px;
+    height: 100%;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--gold) 20%,
+      var(--primary) 50%,
+      var(--gold) 80%,
+      transparent
+    );
+    opacity: 0.5;
+    -webkit-mask: $orn-band-v top center / 12px 24px repeat-y;
+    mask: $orn-band-v top center / 12px 24px repeat-y;
+    pointer-events: none;
+  }
 
   .sidebar-logo {
     display: flex;
@@ -34,8 +64,15 @@
       display: grid;
       place-items: center;
       border-radius: 12px;
-      background: $gradient;
-      color: #fff;
+      background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--primary) 80%, #fff 20%),
+        color-mix(in srgb, var(--primary) 78%, #000)
+      );
+      box-shadow:
+        inset 0 0 0 1.5px var(--gold),
+        0 8px 22px -10px var(--primary);
+      color: #fff3d6;
       animation: logoGlow 3s ease-in-out infinite;
 
       svg {
@@ -83,18 +120,22 @@
     font-weight: 500;
     font-size: 15px;
     text-align: left;
-    transition: color 0.25s, background 0.25s;
+    transition:
+      color 0.25s,
+      background 0.25s;
 
     svg {
       width: 20px;
       height: 20px;
       flex-shrink: 0;
-      transition: transform 0.35s $ease, color 0.25s;
+      transition:
+        transform 0.35s $ease,
+        color 0.25s;
     }
 
     &:hover {
       color: var(--text);
-      background: var(--bg-input);
+      background: color-mix(in srgb, var(--gold) 7%, transparent);
 
       svg {
         transform: scale(1.12) rotate(-6deg);
@@ -103,22 +144,31 @@
 
     &.active {
       color: var(--text);
-      background: var(--primary-soft);
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--primary) 28%, transparent),
+        transparent
+      );
+      box-shadow: inset 0 0 0 1px
+        color-mix(in srgb, var(--gold) 28%, transparent);
 
+      // A small gold diamond marks the open page.
       &::before {
         content: "";
         position: absolute;
-        left: -16px;
-        top: 20%;
-        width: 4px;
-        height: 60%;
-        border-radius: 0 4px 4px 0;
-        background: $gradient;
-        animation: growBar 0.4s $ease backwards;
+        left: -11px;
+        top: calc(50% - 4px);
+        width: 8px;
+        height: 8px;
+        border-radius: 1px;
+        background: var(--gold);
+        box-shadow: 0 0 10px var(--gold);
+        transform: rotate(45deg);
+        animation: diamondIn 0.5s $ease backwards;
       }
 
       svg {
-        color: var(--primary);
+        color: var(--gold);
       }
     }
 
@@ -129,7 +179,7 @@
       padding: 2px 8px;
       border-radius: 99px;
       background: var(--primary-soft);
-      color: var(--primary);
+      color: var(--gold);
     }
   }
 
@@ -140,7 +190,14 @@
     padding: 18px;
     border-radius: 16px;
     border: 1px solid var(--border);
-    background: linear-gradient(135deg, var(--primary-soft), transparent);
+    background:
+      linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--primary) 30%, transparent),
+        transparent 75%
+      ),
+      var(--felt);
+    border-color: color-mix(in srgb, var(--gold) 35%, transparent);
 
     &::after {
       content: "";
@@ -159,7 +216,7 @@
     .upgrade-icon {
       width: 24px;
       height: 24px;
-      color: var(--primary);
+      color: var(--gold);
       animation: float 3s ease-in-out infinite;
     }
 
@@ -227,14 +284,24 @@
   }
 }
 
+@keyframes diamondIn {
+  from {
+    transform: rotate(-135deg) scale(0);
+  }
+}
+
 @keyframes logoGlow {
   0%,
   100% {
-    box-shadow: 0 8px 24px -8px var(--primary);
+    box-shadow:
+      inset 0 0 0 1.5px var(--gold),
+      0 8px 24px -8px var(--primary);
   }
 
   50% {
-    box-shadow: 0 8px 30px -4px var(--secondary);
+    box-shadow:
+      inset 0 0 0 1.5px var(--gold),
+      0 8px 30px -4px var(--secondary);
   }
 }
 

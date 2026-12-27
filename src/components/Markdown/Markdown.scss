@@ -16,7 +16,7 @@
   h4,
   h5,
   h6 {
-    font-family: "Space Grotesk", sans-serif;
+    font-family: "Montserrat", sans-serif;
     font-size: 16px;
     margin-top: 4px;
   }
@@ -34,11 +34,11 @@
   }
 
   ul li::marker {
-    color: var(--primary);
+    color: var(--gold);
   }
 
   ol li::marker {
-    color: var(--primary);
+    color: var(--gold);
     font-weight: 700;
   }
 
@@ -47,7 +47,7 @@
   }
 
   a {
-    color: var(--primary);
+    color: var(--gold);
     text-decoration: underline;
     text-underline-offset: 3px;
   }

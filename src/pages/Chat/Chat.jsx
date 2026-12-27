@@ -1,24 +1,52 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
-import { Bot, Check, Code2, Copy, Languages, Lightbulb, MessageSquare, PanelLeft, PenLine, Plus, Send, Sparkles, Square, Trash2 } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Tunduk } from '../../components/Nomad/Ornaments'
+import { Check, Crown, Code2, Copy, FileText, Languages, Lightbulb, MessageSquare, PanelLeft, PenLine, Plus, Trash2 } from 'lucide-react'
 import Markdown from '../../components/Markdown/Markdown'
 import { useApp } from '../../hooks/useApp'
-import { askAI, checkAI, NotConfiguredError } from '../../utils/aiClient'
+import { askAI, checkAI, LimitError, NotConfiguredError } from '../../utils/aiClient'
+import { writeGuestUsage } from '../../utils/usage'
+import { canUseMode } from '../../data/plans'
 import { getFakeReply } from '../../utils/fakeAI'
 import { initials, makeMessage, timeAgo } from '../../utils/helpers'
+import { trackChatMessage } from '../../utils/track'
+import Composer from './Composer'
 import './Chat.scss'
 
 const SUGGESTION_ICONS = [Code2, PenLine, Languages, Lightbulb]
 
-function Message({ sender, text, time, userName, streaming, copied, onCopy, labels }) {
+function Message({ sender, text, kind, attachments, time, userName, streaming, copied, onCopy, labels }) {
   const isUser = sender === 'user'
+  const images = attachments?.filter((f) => f.kind === 'image') ?? []
+  const docs = attachments?.filter((f) => f.kind !== 'image') ?? []
   return (
     <div className={`msg ${isUser ? 'user' : 'ai'}`}>
-      <span className="msg-avatar">{isUser ? initials(userName) : <Bot />}</span>
+      <span className="msg-avatar">{isUser ? initials(userName) : <Tunduk />}</span>
       <div className="msg-body">
         <div className="bubble">
+          {images.length > 0 && (
+            <div className="msg-images">
+              {images.map((f, i) => (
+                <img key={f.name + i} src={`data:image/jpeg;base64,${f.thumb || f.data}`} alt={f.name} loading="lazy" />
+              ))}
+            </div>
+          )}
           {isUser ? text : <Markdown text={text} />}
           {streaming && <span className="cursor" />}
+          {kind === 'limit' && (
+            <Link to="/pricing" className="btn btn-primary btn-sm limit-btn">
+              <Crown /> {labels.upgrade}
+            </Link>
+          )}
+          {docs.length > 0 && (
+            <div className="msg-files">
+              {docs.map((f) => (
+                <span key={f.name} className="file-chip">
+                  <FileText /> {f.name} <em>{Math.max(1, Math.round(f.size / 1024))} KB</em>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         {!streaming && (
           <div className="msg-meta">
@@ -36,7 +64,7 @@ function Message({ sender, text, time, userName, streaming, copied, onCopy, labe
 }
 
 function Chat() {
-  const { chats, user, settings, createChat, addMessage, deleteChat, t, lang } = useApp()
+  const { chats, user, plan, accessToken, setUsage, settings, createChat, addMessage, deleteChat, t, lang } = useApp()
   const c = t.chat
   const location = useLocation()
 
@@ -52,6 +80,9 @@ function Chat() {
   const [panelOpen, setPanelOpen] = useState(false)
   const [copiedId, setCopiedId] = useState(null)
   const [aiMode, setAiMode] = useState('unknown') // 'live' | 'demo'
+  const [provider, setProvider] = useState(null)
+  const [savedMode, setMode] = useState(() => localStorage.getItem('nexora:chat-mode') || 'standard')
+  const mode = canUseMode(plan, savedMode) ? savedMode : 'standard' // a locked mode falls back (e.g. after a plan ends)
 
   const messagesRef = useRef(null)
   const inputRef = useRef(null)
@@ -71,19 +102,13 @@ function Chat() {
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
   }, [messages.length, stream?.text, typingHere, activeId])
 
-  // Grow the textarea with its content.
-  useEffect(() => {
-    const el = inputRef.current
-    if (!el) return
-    el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`
-  }, [input])
-
   // Is the real AI switched on (API key on the server)?
   useEffect(() => {
     const controller = new AbortController()
-    checkAI(controller.signal).then((ready) => {
-      if (!controller.signal.aborted) setAiMode(ready ? 'live' : 'demo')
+    checkAI(controller.signal).then((which) => {
+      if (controller.signal.aborted) return
+      setAiMode(which ? 'live' : 'demo')
+      setProvider(which)
     })
     return () => controller.abort()
   }, [])
@@ -106,7 +131,7 @@ function Chat() {
     if (!p) return
     pending.current = null
     abortRef.current = null
-    if (p.reply) addMessage(p.chatId, makeMessage('ai', p.reply))
+    if (p.reply) addMessage(p.chatId, { ...makeMessage('ai', p.reply), ...(p.kind ? { kind: p.kind } : {}) })
     setStream(null)
     setTypingFor(null)
   }
@@ -121,23 +146,31 @@ function Chat() {
     finish()
   }
 
-  async function send(textArg) {
+  function changeMode(next) {
+    setMode(next)
+    localStorage.setItem('nexora:chat-mode', next)
+  }
+
+  async function send(textArg, files = []) {
     const text = (textArg ?? input).trim()
-    if (!text || busy) return
+    if ((!text && !files.length) || busy) return
 
     let chatId = activeChat ? activeChat.id : null
     if (!chatId) {
       chatId = createChat()
       setActiveId(chatId)
     }
-    const userMsg = makeMessage('user', text)
+    const docNames = files.filter((f) => f.kind !== 'image').map((f) => f.name)
+    const userMsg = { ...makeMessage('user', text || docNames.join(', ')), ...(files.length ? { attachments: files } : {}) }
+    trackChatMessage(user?.id)
     const history = [...(activeChat?.messages ?? []), userMsg]
     addMessage(chatId, userMsg)
     setInput('')
     setTypingFor(chatId)
     const firstName = user?.name?.split(' ')[0]
 
-    if (aiMode !== 'demo') {
+    // Always try the real AI first: an earlier failed check (server restarting, network blip) must not leave the chat in demo mode.
+    {
       const controller = new AbortController()
       abortRef.current = controller
       pending.current = { chatId, reply: '' }
@@ -146,7 +179,14 @@ function Chat() {
           messages: history,
           lang,
           name: firstName,
+          mode,
+          token: accessToken,
           signal: controller.signal,
+          onProvider: setProvider,
+          onUsage: (u) => {
+            setUsage(u)
+            if (!user) writeGuestUsage(u)
+          },
           onText: (soFar) => {
             if (pending.current?.chatId !== chatId) return
             pending.current.reply = soFar
@@ -163,10 +203,20 @@ function Chat() {
         return
       } catch (error) {
         if (controller.signal.aborted) return
+        if (error instanceof LimitError) {
+          if (error.usage.messages != null) setUsage(error.usage)
+          if (pending.current?.chatId === chatId) {
+            pending.current.reply = t.composer.limits[error.reason] ?? t.composer.limits.messages
+            if (error.reason !== 'blocked') pending.current.kind = 'limit' // blocked users get no upgrade button
+            finish()
+          }
+          return
+        }
         if (!(error instanceof NotConfiguredError)) {
           if (pending.current?.chatId === chatId) {
             const soFar = pending.current.reply
-            pending.current.reply = soFar ? `${soFar}\n\n⚠️ ${c.error}` : `⚠️ ${c.error}`
+            const note = error.code === 'rate_limited' ? t.composer.rateLimited : c.error
+            pending.current.reply = soFar ? `${soFar}\n\n⚠️ ${note}` : `⚠️ ${note}`
             finish()
           }
           return
@@ -219,13 +269,6 @@ function Chat() {
     })
   }
 
-  function handleKeyDown(e) {
-    if (e.key === 'Enter' && !e.shiftKey && settings.enterToSend) {
-      e.preventDefault()
-      send()
-    }
-  }
-
   const sortedChats = [...chats].sort((a, b) => b.updatedAt - a.updatedAt)
 
   return (
@@ -274,7 +317,7 @@ function Chat() {
           </button>
           <div className="chat-title">
             <span className="bot-avatar">
-              <Bot />
+              <Tunduk spin={Boolean(typingHere || streamHere)} />
             </span>
             <div>
               <h2>{activeChat?.title || t.common.newChat}</h2>
@@ -292,7 +335,7 @@ function Chat() {
           {messages.length === 0 && !typingHere && !streamHere ? (
             <div className="chat-welcome">
               <div className="orb">
-                <Sparkles />
+                <Tunduk spin />
               </div>
               <h1>{c.help(user?.name.split(' ')[0])}</h1>
               <p>{c.helpSub}</p>
@@ -316,9 +359,11 @@ function Chat() {
                   key={m.id}
                   sender={m.sender}
                   text={m.text}
+                  kind={m.kind}
+                  attachments={m.attachments}
                   time={timeAgo(m.createdAt, t)}
                   userName={user?.name ?? c.you}
-                  labels={t.common}
+                  labels={{ ...t.common, upgrade: t.composer.upgrade }}
                   copied={copiedId === m.id}
                   onCopy={() => copy(m.id, m.text)}
                 />
@@ -327,7 +372,7 @@ function Chat() {
               {typingHere && (
                 <div className="msg ai">
                   <span className="msg-avatar">
-                    <Bot />
+                    <Tunduk spin />
                   </span>
                   <div className="bubble typing">
                     <span />
@@ -341,33 +386,21 @@ function Chat() {
         </div>
 
         <div className="chat-input-wrap">
-          <form
-            className="chat-input"
-            onSubmit={(e) => {
-              e.preventDefault()
-              send()
+          <Composer
+            value={input}
+            onChange={setInput}
+            onSend={send}
+            onStop={stop}
+            busy={busy}
+            mode={mode}
+            onMode={changeMode}
+            inputRef={inputRef}
+            enterToSend={settings.enterToSend}
+            status={{
+              live: aiMode === 'live',
+              label: aiMode === 'live' ? t.composer.poweredBy(provider === 'gemini' ? 'Gemini' : provider === 'claude' ? 'Claude' : 'AI') : t.composer.demo,
             }}
-          >
-            <textarea
-              ref={inputRef}
-              rows={1}
-              value={input}
-              autoFocus
-              placeholder={c.placeholder}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-            />
-            {busy ? (
-              <button type="button" className="send-btn stop" onClick={stop} aria-label={c.stop} title={c.stop}>
-                <Square />
-              </button>
-            ) : (
-              <button type="submit" className="send-btn" disabled={!input.trim()} aria-label={c.send}>
-                <Send />
-              </button>
-            )}
-          </form>
-          <p className="chat-hint">{aiMode === 'demo' ? c.hint : c.hintLive}</p>
+          />
         </div>
       </section>
     </div>

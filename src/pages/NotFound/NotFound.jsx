@@ -9,7 +9,7 @@ function NotFound() {
   const n = t.notFound
   return (
     <div className="not-found">
-      <Background />
+      <Background vivid />
       <div className="nf-content page">
         <h1 className="nf-code" data-text="404">
           404

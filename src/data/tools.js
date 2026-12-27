@@ -4,16 +4,16 @@ export const CATEGORIES = ['All', 'Writing', 'Code', 'Learning', 'Business', 'Cr
 
 // Names, descriptions and prompts live in src/i18n/*.js (tools.items).
 export const TOOLS = [
-  { id: 'writer', category: 'Writing', icon: PenLine, color: '#8b5cf6' },
-  { id: 'code', category: 'Code', icon: Code2, color: '#22d3ee' },
-  { id: 'translator', category: 'Learning', icon: Languages, color: '#10b981' },
-  { id: 'summarizer', category: 'Writing', icon: FileText, color: '#f59e0b' },
-  { id: 'email', category: 'Business', icon: Mail, color: '#ec4899' },
-  { id: 'ideas', category: 'Creative', icon: Lightbulb, color: '#eab308' },
-  { id: 'tutor', category: 'Learning', icon: GraduationCap, color: '#3b82f6' },
-  { id: 'image-prompt', category: 'Creative', icon: Image, color: '#a855f7' },
-  { id: 'sql', category: 'Code', icon: Database, color: '#06b6d4' },
-  { id: 'marketing', category: 'Business', icon: Megaphone, color: '#f97316' },
-  { id: 'resume', category: 'Business', icon: Briefcase, color: '#14b8a6' },
-  { id: 'story', category: 'Creative', icon: BookOpen, color: '#e11d48' },
+  { id: 'writer', category: 'Writing', icon: PenLine, color: '#c0392b' },
+  { id: 'code', category: 'Code', icon: Code2, color: '#1f8a9a' },
+  { id: 'translator', category: 'Learning', icon: Languages, color: '#3f8f4f' },
+  { id: 'summarizer', category: 'Writing', icon: FileText, color: '#d4a017' },
+  { id: 'email', category: 'Business', icon: Mail, color: '#b3261e' },
+  { id: 'ideas', category: 'Creative', icon: Lightbulb, color: '#e0b341' },
+  { id: 'tutor', category: 'Learning', icon: GraduationCap, color: '#3654a8' },
+  { id: 'image-prompt', category: 'Creative', icon: Image, color: '#a0522d' },
+  { id: 'sql', category: 'Code', icon: Database, color: '#2a9d8f' },
+  { id: 'marketing', category: 'Business', icon: Megaphone, color: '#e07b24' },
+  { id: 'resume', category: 'Business', icon: Briefcase, color: '#6b8e23' },
+  { id: 'story', category: 'Creative', icon: BookOpen, color: '#8b1e1e' },
 ]

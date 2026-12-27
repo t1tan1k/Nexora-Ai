@@ -1,4 +1,5 @@
 @use "../../styles/variables" as *;
+@use "../../styles/ornaments" as *;
 
 .header {
   position: sticky;
@@ -14,6 +15,28 @@
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   border-bottom: 1px solid var(--border);
+
+  // A faint line of ram's horns hanging under the header.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    height: 12px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--gold) 30%,
+      var(--primary) 50%,
+      var(--gold) 70%,
+      transparent
+    );
+    opacity: 0.35;
+    -webkit-mask: $orn-band center / 24px 12px repeat-x;
+    mask: $orn-band center / 24px 12px repeat-x;
+    pointer-events: none;
+  }
 
   .header-left {
     flex: 1;
@@ -51,20 +74,22 @@
       border: 1px solid var(--border);
       background: var(--bg-input);
       outline: none;
-      transition: border-color 0.25s, box-shadow 0.25s;
+      transition:
+        border-color 0.25s,
+        box-shadow 0.25s;
 
       &::placeholder {
         color: var(--text-gray);
       }
 
       &:focus {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 4px var(--primary-soft);
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 15%, transparent);
       }
     }
 
     &:focus-within > svg {
-      color: var(--primary);
+      color: var(--gold);
     }
 
     kbd {
@@ -103,7 +128,9 @@
       margin: auto;
       width: 19px;
       height: 19px;
-      transition: transform 0.55s $ease, opacity 0.4s;
+      transition:
+        transform 0.55s $ease,
+        opacity 0.4s;
     }
 
     .sun {
@@ -125,7 +152,7 @@
     }
 
     &:hover {
-      border-color: var(--primary);
+      border-color: var(--gold);
     }
   }
 
@@ -185,7 +212,7 @@
         place-items: center;
         border-radius: 10px;
         background: var(--primary-soft);
-        color: var(--primary);
+        color: var(--gold);
 
         svg {
           width: 17px;
@@ -213,10 +240,12 @@
     border-radius: 99px;
     border: 1px solid var(--border);
     background: var(--bg-input);
-    transition: border-color 0.25s, transform 0.25s $ease;
+    transition:
+      border-color 0.25s,
+      transform 0.25s $ease;
 
     &:hover {
-      border-color: var(--primary);
+      border-color: var(--gold);
       transform: translateY(-1px);
     }
 
@@ -323,7 +352,7 @@
 
     mark {
       background: none;
-      color: var(--primary);
+      color: var(--gold);
     }
   }
 
@@ -337,7 +366,7 @@
     > svg {
       width: 20px;
       height: 20px;
-      color: var(--primary);
+      color: var(--gold);
       margin: 0 7px;
     }
 

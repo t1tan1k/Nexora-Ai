@@ -1,4 +1,5 @@
 @use "../../styles/variables" as *;
+@use "../../styles/ornaments" as *;
 
 .settings {
   .settings-grid {
@@ -25,7 +26,7 @@
       svg {
         width: 20px;
         height: 20px;
-        color: var(--primary);
+        color: var(--gold);
       }
     }
 
@@ -49,14 +50,16 @@
     border-radius: 14px;
     border: 2px solid var(--border);
     text-align: left;
-    transition: border-color 0.3s, transform 0.3s $ease;
+    transition:
+      border-color 0.3s,
+      transform 0.3s $ease;
 
     &:hover {
       transform: translateY(-2px);
     }
 
     &.active {
-      border-color: var(--primary);
+      border-color: var(--gold);
     }
 
     .preview {
@@ -87,18 +90,18 @@
     }
 
     &.dark .preview {
-      background: #0b0d17;
+      background: #170d0a;
 
       span:not(:first-child) {
-        background: #2a2e44;
+        background: #3a2219;
       }
     }
 
     &.light .preview {
-      background: #eef0f7;
+      background: #f6ecd9;
 
       span:not(:first-child) {
-        background: #d3d7e6;
+        background: #e4d2b2;
       }
     }
 
@@ -137,7 +140,10 @@
     border-radius: 14px;
     border: 2px solid var(--border);
     text-align: left;
-    transition: border-color 0.3s, background 0.3s, transform 0.3s $ease;
+    transition:
+      border-color 0.3s,
+      background 0.3s,
+      transform 0.3s $ease;
 
     .flag {
       font-size: 22px;
@@ -160,13 +166,95 @@
     }
 
     &.active {
-      border-color: var(--primary);
+      border-color: var(--gold);
       background: var(--primary-soft);
 
       .lang-code {
-        color: var(--primary);
+        color: var(--gold);
       }
     }
+  }
+
+  .bg-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .bg-option {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    transition:
+      border-color 0.25s,
+      transform 0.3s $ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    &.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+  }
+
+  .bg-preview {
+    height: 54px;
+    border-radius: 9px;
+    position: relative;
+    overflow: hidden;
+    background-color: #170d0a;
+    background-size: 200% 200%;
+
+    // Yurt crown over warm hearth light.
+    &.nomad {
+      background-image: radial-gradient(
+        80% 70% at 50% 120%,
+        var(--primary),
+        transparent 70%
+      );
+      background-size: auto;
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: -34px;
+        width: 84px;
+        height: 84px;
+        margin-left: -42px;
+        background: var(--gold);
+        opacity: 0.6;
+        -webkit-mask: $orn-tunduk center / contain no-repeat;
+        mask: $orn-tunduk center / contain no-repeat;
+        animation: rotateSlow 30s linear infinite;
+      }
+    }
+
+
+
+
+    &.minimal {
+      background-image: radial-gradient(
+        70% 80% at 30% 30%,
+        color-mix(in srgb, var(--primary) 35%, transparent),
+        transparent 70%
+      );
+      background-size: auto;
+    }
+  }
+
+  .bg-name {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
   }
 
   .accents {
@@ -175,18 +263,29 @@
     gap: 12px;
   }
 
+  .accent-name {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
   .accent {
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    transition: transform 0.3s $ease, box-shadow 0.3s;
+    transition:
+      transform 0.3s $ease,
+      box-shadow 0.3s;
 
     &:hover {
       transform: scale(1.12);
     }
 
     &.active {
-      box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text);
+      box-shadow:
+        0 0 0 3px var(--bg),
+        0 0 0 5px var(--text);
       transform: scale(1.05);
     }
   }

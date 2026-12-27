@@ -40,7 +40,7 @@
 
     &:hover {
       color: var(--text);
-      border-color: var(--primary);
+      border-color: var(--gold);
       transform: translateY(-1px);
 
       .globe {
@@ -49,7 +49,7 @@
     }
 
     &.open {
-      border-color: var(--primary);
+      border-color: var(--gold);
 
       .chev {
         transform: rotate(180deg);
@@ -124,7 +124,7 @@
       .check {
         width: 16px;
         height: 16px;
-        color: var(--primary);
+        color: var(--gold);
       }
     }
   }

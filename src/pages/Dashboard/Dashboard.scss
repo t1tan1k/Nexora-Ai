@@ -50,7 +50,7 @@
     transition: transform 0.4s $ease, border-color 0.4s, box-shadow 0.4s;
 
     &:hover {
-      transform: translateY(-5px);
+      transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-5px);
       border-color: color-mix(in srgb, var(--accent) 50%, transparent);
       box-shadow: 0 20px 40px -24px var(--accent);
     }
@@ -85,7 +85,7 @@
     }
 
     .stat-value {
-      font-family: "Space Grotesk", sans-serif;
+      font-family: "Montserrat", sans-serif;
       font-size: 34px;
       font-weight: 700;
       margin: 12px 0 2px;
@@ -124,7 +124,7 @@
         gap: 4px;
         font-size: 13px;
         font-weight: 600;
-        color: var(--primary);
+        color: var(--gold);
         transition: gap 0.25s;
 
         svg {
@@ -207,7 +207,7 @@
     }
 
     .today .bar-label {
-      color: var(--primary);
+      color: var(--gold);
       font-weight: 700;
     }
   }
@@ -236,7 +236,7 @@
       border-radius: 10px;
       margin-bottom: 6px;
       background: var(--primary-soft);
-      color: var(--primary);
+      color: var(--gold);
       transition: transform 0.35s $ease, background 0.3s, color 0.3s;
 
       svg {
@@ -256,7 +256,7 @@
 
     &:hover {
       transform: translateY(-3px);
-      border-color: var(--primary);
+      border-color: var(--gold);
 
       .q-icon {
         background: $gradient;
@@ -288,7 +288,7 @@
       place-items: center;
       border-radius: 10px;
       background: var(--primary-soft);
-      color: var(--primary);
+      color: var(--gold);
 
       svg {
         width: 18px;

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Bell, Database, Download, Globe, MessageSquare, Moon, Palette, RotateCcw, Sun, Trash2, UserRound } from 'lucide-react'
 import { useApp } from '../../hooks/useApp'
 import { ACCENTS } from '../../data/accents'
+import { BACKGROUNDS } from '../../components/Background/backgrounds'
 import { LANGS } from '../../i18n'
 import './Settings.scss'
 
@@ -69,6 +70,20 @@ function Settings() {
             ))}
           </div>
 
+          <p className="label">{s.background}</p>
+          <div className="bg-options">
+            {BACKGROUNDS.map((id) => (
+              <button
+                key={id}
+                className={`bg-option ${(BACKGROUNDS.includes(settings.backdrop) ? settings.backdrop : BACKGROUNDS[0]) === id ? 'active' : ''}`}
+                onClick={() => change({ backdrop: id })}
+              >
+                <span className={`bg-preview ${id}`} />
+                <span className="bg-name">{s.backgrounds[id]}</span>
+              </button>
+            ))}
+          </div>
+
           <p className="label">{s.accent}</p>
           <div className="accents">
             {Object.entries(ACCENTS).map(([id, a]) => (
@@ -84,6 +99,7 @@ function Settings() {
               />
             ))}
           </div>
+          <p className="accent-name">{s.accents[settings.accent] ?? s.accents.kara}</p>
         </section>
 
         <section className="settings-card glass">

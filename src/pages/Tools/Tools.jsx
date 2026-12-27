@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, Search, SearchX, Star } from 'lucide-react'
+import { ArrowRight, Lock, Search, SearchX, Star } from 'lucide-react'
 import { CATEGORIES, TOOLS } from '../../data/tools'
+import { canUseTool } from '../../data/plans'
 import { useApp } from '../../hooks/useApp'
 import { spotlightMove } from '../../utils/helpers'
 import './Tools.scss'
 
 function Tools() {
-  const { favorites, toggleFavorite, t } = useApp()
+  const { favorites, toggleFavorite, t, plan, showToast } = useApp()
   const tt = t.tools
   const location = useLocation()
   const navigate = useNavigate()
@@ -23,6 +24,10 @@ function Tools() {
   })
 
   function openTool(tool) {
+    if (!canUseTool(plan, tool.id)) {
+      showToast(t.planUi.toolLocked(tt.items[tool.id].name))
+      return navigate('/pricing')
+    }
     navigate('/chat', {
       state: { prompt: tt.items[tool.id].prompt, newChat: true },
     })
@@ -64,10 +69,11 @@ function Tools() {
             const Icon = tool.icon
             const fav = favorites.includes(tool.id)
             const item = tt.items[tool.id]
+            const locked = !canUseTool(plan, tool.id)
             return (
               <div
                 key={tool.id}
-                className="tool-card glass spotlight"
+                className={`tool-card glass spotlight ${locked ? 'locked' : ''}`}
                 style={{ '--tool': tool.color }}
                 onMouseMove={spotlightMove}
                 onClick={() => openTool(tool)}
@@ -90,7 +96,14 @@ function Tools() {
                     <Star />
                   </button>
                 </div>
-                <span className="tool-cat">{tt.categories[tool.category]}</span>
+                <span className="tool-cat">
+                  {tt.categories[tool.category]}
+                  {locked && (
+                    <em className="pro-badge">
+                      <Lock /> Pro
+                    </em>
+                  )}
+                </span>
                 <h3>{item.name}</h3>
                 <p>{item.desc}</p>
                 <span className="tool-use">
