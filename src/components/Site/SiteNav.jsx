@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { MessageCircle } from 'lucide-react'
 import SiteTabbar from './SiteTabbar'
 import LangSwitch from '../LangSwitch/LangSwitch'
 import { useApp } from '../../hooks/useApp'
@@ -30,10 +31,13 @@ function SiteNav({ anchors = false }) {
         <div className="home-links">
           {anchors && <a href="#features">{t.nav.features}</a>}
           <NavLink to="/about">{t.site.about}</NavLink>
-          <NavLink to="/pricing">{t.nav.pricing}</NavLink>
           <NavLink to="/blog">{t.site.blog}</NavLink>
           <NavLink to="/help">{t.site.help}</NavLink>
           <div className="home-links-auth">
+            {/* Chat sits right next to the Dashboard / sign-in buttons: it is what people open most. */}
+            <Link to="/chat" className="btn btn-ghost btn-sm nav-chat-btn">
+              <MessageCircle /> {t.nav.chat}
+            </Link>
             {user ? (
               <Link to="/dashboard" className="btn btn-primary btn-sm">
                 {t.nav.dashboard}

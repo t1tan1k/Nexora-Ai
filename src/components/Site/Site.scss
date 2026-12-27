@@ -326,3 +326,12 @@
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }
+
+.home-links-auth .nav-chat-btn {
+  gap: 6px;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}

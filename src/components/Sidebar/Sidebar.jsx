@@ -1,13 +1,14 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { CreditCard, History, LayoutDashboard, LogIn, LogOut, MessageCircle, Rocket, Settings, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react'
+import { CreditCard, History, House, LayoutDashboard, LogIn, LogOut, MessageCircle, Rocket, Settings, ShieldCheck, Sparkles, UserRound, X } from 'lucide-react'
 import LogoMark from '../Logo/LogoMark'
 import { useApp } from '../../hooks/useApp'
 import { LANGS } from '../../i18n'
 import './Sidebar.scss'
 
 const NAV = [
-  { to: '/dashboard', icon: LayoutDashboard, key: 'dashboard' },
+  { to: '/', icon: House, key: 'home', end: true },
   { to: '/chat', icon: MessageCircle, key: 'chat' },
+  { to: '/dashboard', icon: LayoutDashboard, key: 'dashboard' },
   { to: '/tools', icon: Sparkles, key: 'tools' },
   { to: '/history', icon: History, key: 'history', badge: 'chats' },
   { to: '/pricing', icon: CreditCard, key: 'pricing' },
@@ -46,8 +47,8 @@ function Sidebar({ open, onClose }) {
 
         <p className="nav-label">{t.nav.menu}</p>
         <nav className="sidebar-nav">
-          {NAV.map(({ to, icon: Icon, key, badge }) => (
-            <NavLink key={to} to={to} className="nav-link" onClick={onClose}>
+          {NAV.map(({ to, icon: Icon, key, badge, end }) => (
+            <NavLink key={to} to={to} end={end} className="nav-link" onClick={onClose}>
               <Icon /> {t.nav[key]}
               {badge === 'chats' && chats.length > 0 && <span className="badge">{chats.length}</span>}
             </NavLink>
