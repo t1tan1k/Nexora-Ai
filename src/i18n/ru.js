@@ -15,6 +15,7 @@ const ru = {
     copied: 'Скопировано',
   },
   nav: {
+    homeShort: 'Главная',
     menu: 'Меню',
     dashboard: 'Панель',
     chat: 'Чат',

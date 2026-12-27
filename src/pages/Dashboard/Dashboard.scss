@@ -456,3 +456,23 @@
     transform: rotate(10deg);
   }
 }
+
+/* ---------- Week chart fits narrow phones ---------- */
+.dashboard .week-chart,
+.week-chart {
+  .bar-col {
+    min-width: 0;
+  }
+}
+
+@media (max-width: $mobile) {
+  .dashboard .week-chart {
+    gap: 6px;
+    height: 180px;
+
+    .bar-label {
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+  }
+}

@@ -15,6 +15,7 @@ const kg = {
     copied: 'Көчүрүлдү',
   },
   nav: {
+    homeShort: 'Башкы',
     menu: 'Меню',
     dashboard: 'Башкаруу',
     chat: 'Чат',

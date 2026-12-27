@@ -1720,3 +1720,30 @@
     font-size: 12px;
   }
 }
+
+/* ---------- Chat height follows the visible area (iPhone keyboard) ---------- */
+.chat {
+  height: var(--chat-h, 100dvh);
+}
+
+@media (max-width: $mobile) {
+  .chat {
+    height: var(--chat-h, 100dvh);
+  }
+
+  .chat-input-wrap {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
+
+// The chat page itself never scrolls; only the message list does.
+.main-layout.full-screen {
+  height: var(--chat-h, 100dvh);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.chat-messages {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
