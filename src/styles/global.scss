@@ -8,45 +8,46 @@
 }
 
 :root {
-  // Nomad (dark): night inside a yurt — warm brown felt, cream text, gold lines.
-  --bg: #170d0a;
-  --bg-elevated: #26150f;
-  --bg-card: rgba(43, 24, 18, 0.74);
-  --bg-input: rgba(246, 231, 200, 0.05);
-  --text: #f6e7c8;
-  --text-gray: #bda78a;
-  --border: rgba(212, 160, 23, 0.16);
-  --border-strong: rgba(212, 160, 23, 0.32);
-  --primary: #1b1311;
-  --secondary: #d4a017;
-  --primary-soft: rgba(212, 160, 23, 0.14);
-  --gold: #d4a017;
-  --felt: #2b1712;
-  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-  --hearth-opacity: 0.55;
-  --pattern-opacity: 0.07;
-  --tunduk-opacity: 0.08;
-  --vignette: rgba(0, 0, 0, 0.6);
+  // Warm & calm (dark): charcoal paper, cream text, one terracotta accent.
+  --bg: #262624;
+  --bg-elevated: #30302e;
+  --bg-card: #2c2c2a;
+  --bg-input: #343432;
+  --text: #f1efe8;
+  --text-gray: #a9a69c;
+  --border: rgba(241, 239, 232, 0.1);
+  --border-strong: rgba(241, 239, 232, 0.2);
+  --primary: #d4734f;
+  --secondary: #e08b6a;
+  --primary-soft: rgba(212, 115, 79, 0.16);
+  --on-primary: #ffffff;
+  --gold: #e08b6a; // accent for icons, links and highlights (the name stayed from the Nomad theme)
+  --felt: #30302e;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --hearth-opacity: 0;
+  --pattern-opacity: 0;
+  --tunduk-opacity: 0;
+  --vignette: rgba(0, 0, 0, 0);
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  // Nomad (light): daylight on white felt.
-  --bg: #f6ecd9;
-  --bg-elevated: #fffaf0;
-  --bg-card: rgba(255, 250, 240, 0.82);
-  --bg-input: rgba(90, 40, 15, 0.05);
-  --text: #2b160f;
-  --text-gray: #7a5d49;
-  --border: rgba(139, 30, 30, 0.13);
-  --border-strong: rgba(139, 30, 30, 0.25);
-  --gold: #b8860b;
-  --felt: #f1e2c6;
-  --shadow: 0 10px 30px rgba(90, 40, 15, 0.1);
-  --hearth-opacity: 0.3;
-  --pattern-opacity: 0.09;
-  --tunduk-opacity: 0.1;
-  --vignette: rgba(246, 236, 217, 0);
+  // Warm & calm (light, the default): cream paper, ink text.
+  --bg: #f5f3ec;
+  --bg-elevated: #fcfbf7;
+  --bg-card: #fffefb;
+  --bg-input: #f0ede4;
+  --text: #1f1e1b;
+  --text-gray: #6e6a60;
+  --border: rgba(31, 30, 27, 0.1);
+  --border-strong: rgba(31, 30, 27, 0.2);
+  --gold: #b9532f;
+  --felt: #fffefb;
+  --shadow: 0 1px 2px rgba(31, 30, 27, 0.05), 0 8px 24px rgba(31, 30, 27, 0.06);
+  --shadow-soft: 0 1px 2px rgba(31, 30, 27, 0.06);
+  --vignette: rgba(0, 0, 0, 0);
   color-scheme: light;
 }
 
@@ -85,9 +86,9 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: "Montserrat", "Inter", sans-serif;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 
 button,
@@ -110,8 +111,8 @@ a {
 }
 
 ::selection {
-  background: var(--gold);
-  color: #1a0d08;
+  background: var(--primary-soft);
+  color: inherit;
 }
 
 ::-webkit-scrollbar {
@@ -120,7 +121,7 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(var(--primary), var(--secondary));
+  background: var(--border-strong);
   border-radius: 99px;
 }
 
@@ -161,21 +162,11 @@ a {
 
 /* ---------- Building blocks ---------- */
 .glass {
-  // Felt card: a soft woven sheen, a gold edge and a faint highlight along the top.
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--gold) 7%, transparent),
-      transparent 38%
-    ),
-    var(--bg-card);
+  // A plain paper card: solid color, hairline border, soft shadow.
+  background: var(--bg-card);
   border: 1px solid var(--border);
-  backdrop-filter: blur(16px) saturate(130%);
-  -webkit-backdrop-filter: blur(16px) saturate(130%);
-  border-radius: 18px;
-  box-shadow:
-    var(--shadow),
-    inset 0 1px 0 color-mix(in srgb, var(--gold) 14%, transparent);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
 }
 
 /* ---------- Nomad ornaments ---------- */
@@ -257,47 +248,13 @@ a {
 }
 
 .gradient-text {
-  // Hammered gold with a red thread running through it.
-  background: linear-gradient(
-    90deg,
-    var(--gold),
-    #f3d27a,
-    var(--primary),
-    var(--gold),
-    #f3d27a
-  );
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gradientShift 8s ease infinite;
+  // The one accented word in a heading: accent color, serif italic.
+  color: var(--gold);
+  font-style: italic;
 }
 
 .gradient-border {
-  position: relative;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.5px;
-    background: conic-gradient(
-      from var(--angle),
-      var(--gold),
-      var(--primary),
-      #f3d27a,
-      var(--primary),
-      var(--gold)
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    animation: rotateAngle 5s linear infinite;
-    pointer-events: none;
-  }
+  border-color: var(--border-strong) !important;
 }
 
 .spotlight {
@@ -358,46 +315,13 @@ a {
 }
 
 .btn-primary {
-  position: relative;
-  overflow: hidden;
-  color: #fff8e8;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--primary) 82%, #fff 18%),
-    var(--primary) 55%,
-    color-mix(in srgb, var(--primary) 80%, #000)
-  );
-  box-shadow:
-    0 8px 24px -10px var(--primary),
-    inset 0 0 0 1px color-mix(in srgb, var(--gold) 65%, transparent),
-    inset 0 1px 0 rgba(255, 240, 200, 0.35);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  color: var(--on-primary);
+  background: var(--primary);
+  box-shadow: var(--shadow-soft);
 
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      120deg,
-      transparent 30%,
-      color-mix(in srgb, var(--gold) 55%, transparent) 50%,
-      transparent 70%
-    );
-    transform: translateX(-100%);
-    transition: transform 0.7s $ease;
-  }
-
-  // --bx / --by come from hooks/useTilt.js: the button leans toward the cursor.
   &:hover:not(:disabled) {
-    transform: translate(var(--bx, 0px), calc(var(--by, 0px) - 2px));
-    box-shadow:
-      0 14px 30px -10px var(--primary),
-      inset 0 0 0 1px var(--gold),
-      inset 0 1px 0 rgba(255, 240, 200, 0.4);
-
-    &::after {
-      transform: translateX(100%);
-    }
+    background: color-mix(in srgb, var(--primary) 88%, #000);
+    transform: translateY(-1px);
 
     svg {
       transform: translateX(3px);
@@ -407,12 +331,11 @@ a {
 
 .btn-ghost {
   border: 1px solid var(--border-strong);
-  background: var(--bg-input);
+  background: var(--bg-card);
 
   &:hover:not(:disabled) {
-    border-color: var(--gold);
-    background: color-mix(in srgb, var(--gold) 10%, transparent);
-    transform: translateY(-2px);
+    background: var(--bg-input);
+    transform: translateY(-1px);
   }
 }
 
@@ -458,9 +381,8 @@ a {
   }
 
   &:hover {
-    color: var(--gold);
-    border-color: var(--gold);
-    transform: translateY(-1px);
+    color: var(--text);
+    background: var(--bg-input);
   }
 }
 
@@ -481,8 +403,8 @@ a {
   }
 
   &:focus {
-    border-color: var(--gold);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 16%, transparent);
+    border-color: var(--border-strong);
+    box-shadow: 0 0 0 3px var(--primary-soft);
   }
 }
 
@@ -515,7 +437,7 @@ textarea.input {
   }
 
   &.on {
-    background: $gradient;
+    background: var(--primary);
 
     &::after {
       transform: translateX(20px);
@@ -539,12 +461,10 @@ textarea.input {
   }
 
   &.active {
-    color: #fff8e8;
-    background: var(--primary);
-    border-color: var(--gold);
-    box-shadow:
-      0 6px 18px -8px var(--primary),
-      inset 0 1px 0 rgba(255, 240, 200, 0.3);
+    color: var(--text);
+    background: var(--bg-card);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-soft);
   }
 }
 
@@ -553,21 +473,7 @@ textarea.input {
   margin-bottom: 28px;
 
   h1 {
-    font-size: clamp(26px, 3vw, 34px);
-  }
-
-  // A short band of ram's horns under every page title.
-  &::after {
-    content: "";
-    display: inline-block; // follows the head's text-align (left on most pages, centered on some)
-    vertical-align: top;
-    width: 112px;
-    height: 12px;
-    margin-top: 12px;
-    background: linear-gradient(90deg, var(--gold), var(--primary));
-    -webkit-mask: $orn-band left center / 24px 12px repeat-x;
-    mask: $orn-band left center / 24px 12px repeat-x;
-    animation: bandIn 1s $ease 0.3s backwards;
+    font-size: clamp(28px, 3.2vw, 38px);
   }
 
   p {
@@ -636,23 +542,23 @@ textarea.input {
 /* ---------- Motion ---------- */
 // Pages unroll like a felt carpet: top to bottom, with a gold seam running down the edge.
 .page {
-  animation: unroll 0.85s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: unroll 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 // Titles rise out of a gold thread: the letters come up from below the line.
 .page h1,
 .reveal.visible h2 {
-  animation: riseTitle 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
+  animation: riseTitle 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s backwards;
 }
 
 // Cards rise one after another like sparks over a fire, with a short gold glow.
 .stagger > * {
-  animation: emberIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: emberIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 @for $i from 1 through 14 {
   .stagger > *:nth-child(#{$i}) {
-    animation-delay: #{0.06 + $i * 0.06}s;
+    animation-delay: #{0.03 + $i * 0.04}s;
   }
 }
 
@@ -674,41 +580,25 @@ textarea.input {
   }
 }
 
+// Motion uses only opacity and transform (no clip-path or filter), so phones never have to repaint mid-animation.
 @keyframes unroll {
   from {
-    opacity: 0.2;
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(-10px);
-  }
-
-  to {
-    opacity: 1;
-    clip-path: inset(0 0 -40px 0);
-    transform: none;
+    opacity: 0;
+    transform: translateY(12px);
   }
 }
 
 @keyframes riseTitle {
   from {
     opacity: 0;
-    transform: translateY(0.5em);
-    clip-path: inset(0 0 100% 0);
-  }
-
-  to {
-    clip-path: inset(-20% -5% -20% -5%);
+    transform: translateY(0.4em);
   }
 }
 
 @keyframes emberIn {
   from {
     opacity: 0;
-    transform: translateY(26px) scale(0.96);
-    filter: brightness(1.6) sepia(0.5);
-  }
-
-  60% {
-    filter: brightness(1.15) sepia(0.15);
+    transform: translateY(18px) scale(0.98);
   }
 }
 
@@ -920,4 +810,32 @@ textarea.input {
 
 .popular-tag.current-tag {
   background: #10b981;
+}
+
+/* ---------- Phones and touch screens: keep motion cheap ---------- */
+// Effects that repaint every frame (rotating gradient borders, shifting gradients, blur behind panels)
+// are switched off; transforms and opacity, which the GPU handles, stay.
+@media (max-width: 768px), (pointer: coarse) {
+  .gradient-border::after {
+    animation: none;
+  }
+
+  * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ---------- Warm & calm: Nomad decorations are turned off ---------- */
+// The ornament markup is still in some pages; in this design it stays hidden.
+.orn-corners,
+.orn-band,
+.orn-divider .horn,
+.orn-divider .orn-line {
+  display: none !important;
+}
+
+// The chat page: no sidebar or header, the chat fills the screen.
+.main-layout.full-screen .app-main {
+  padding: 0;
 }

@@ -145,7 +145,7 @@ function Bars({ items, total }) {
 }
 
 function Admin() {
-  const { user, authReady, showToast, t } = useApp()
+  const { user, authReady, showToast, confirmAction, t } = useApp()
   const a = t.admin
   const [days, setDays] = useState(30)
   const [data, setData] = useState(null)
@@ -256,12 +256,12 @@ function Admin() {
   }
 
   const givePlan = (u, plan) => act(u.id, () => supabase.rpc('admin_set_plan', { p_user: u.id, p_plan: plan, p_days: PLAN_DAYS }))
-  const toggleAdmin = (u) => {
-    if (!u.is_admin && !window.confirm(x.confirmAdmin(u.name || u.email))) return
+  const toggleAdmin = async (u) => {
+    if (!u.is_admin && !(await confirmAction({ message: x.confirmAdmin(u.name || u.email) }))) return
     act(u.id, () => supabase.rpc('admin_set_flag', { p_user: u.id, p_flag: 'admin', p_value: !u.is_admin }))
   }
-  const toggleBlock = (u) => {
-    if (!u.is_blocked && !window.confirm(x.confirmBlock(u.name || u.email))) return
+  const toggleBlock = async (u) => {
+    if (!u.is_blocked && !(await confirmAction({ message: x.confirmBlock(u.name || u.email), danger: true }))) return
     act(u.id, () => supabase.rpc('admin_set_flag', { p_user: u.id, p_flag: 'blocked', p_value: !u.is_blocked }))
   }
   const toggleRead = (m) => act(`m${m.id}`, () => supabase.from('contact_messages').update({ is_read: !m.is_read }).eq('id', m.id))

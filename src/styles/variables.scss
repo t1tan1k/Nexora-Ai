@@ -11,7 +11,11 @@ $text-gray: var(--text-gray);
 $border-color: var(--border);
 
 $radius: 14px;
-$gradient: linear-gradient(135deg, var(--primary), var(--secondary));
+$gradient: linear-gradient(
+  135deg,
+  var(--primary),
+  color-mix(in srgb, var(--primary) 80%, #000)
+);
 $ease: cubic-bezier(0.22, 1, 0.36, 1);
 
 $mobile: 768px;

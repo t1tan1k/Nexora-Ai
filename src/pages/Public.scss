@@ -150,7 +150,7 @@
 
   strong {
     display: block;
-    font-family: 'Montserrat', sans-serif;
+    font-family: var(--serif);
     font-size: 44px;
   }
 
@@ -218,7 +218,7 @@
     padding-top: 28px;
 
     b {
-      font-family: 'Montserrat', sans-serif;
+      font-family: var(--serif);
       font-size: 18px;
     }
 

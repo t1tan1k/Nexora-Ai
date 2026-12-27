@@ -59,7 +59,7 @@
     }
 
     &.active {
-      border-color: var(--gold);
+      border-color: var(--border-strong);
     }
 
     .preview {
@@ -166,7 +166,7 @@
     }
 
     &.active {
-      border-color: var(--gold);
+      border-color: var(--border-strong);
       background: var(--primary-soft);
 
       .lang-code {
@@ -200,7 +200,7 @@
     }
 
     &.active {
-      border-color: var(--gold);
+      border-color: var(--border-strong);
       box-shadow: 0 0 0 3px var(--primary-soft);
     }
   }
@@ -210,44 +210,25 @@
     border-radius: 9px;
     position: relative;
     overflow: hidden;
-    background-color: #170d0a;
-    background-size: 200% 200%;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
 
-    // Yurt crown over warm hearth light.
-    &.nomad {
-      background-image: radial-gradient(
-        80% 70% at 50% 120%,
-        var(--primary),
-        transparent 70%
-      );
-      background-size: auto;
-
-      &::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        top: -34px;
-        width: 84px;
-        height: 84px;
-        margin-left: -42px;
-        background: var(--gold);
-        opacity: 0.6;
-        -webkit-mask: $orn-tunduk center / contain no-repeat;
-        mask: $orn-tunduk center / contain no-repeat;
-        animation: rotateSlow 30s linear infinite;
-      }
+    &.calm {
+      background-image:
+        radial-gradient(
+          60% 90% at 20% 10%,
+          color-mix(in srgb, var(--primary) 22%, transparent),
+          transparent 70%
+        ),
+        radial-gradient(
+          60% 90% at 90% 100%,
+          color-mix(in srgb, var(--secondary) 16%, transparent),
+          transparent 70%
+        );
     }
 
-
-
-
     &.minimal {
-      background-image: radial-gradient(
-        70% 80% at 30% 30%,
-        color-mix(in srgb, var(--primary) 35%, transparent),
-        transparent 70%
-      );
-      background-size: auto;
+      background-image: none;
     }
   }
 

@@ -6,7 +6,7 @@ import { timeAgo } from '../../utils/helpers'
 import './History.scss'
 
 function History() {
-  const { chats, deleteChat, clearChats, showToast, t } = useApp()
+  const { chats, deleteChat, clearChats, showToast, confirmAction, t } = useApp()
   const h = t.history
   const [query, setQuery] = useState('')
 
@@ -15,8 +15,8 @@ function History() {
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .filter((c) => !q || (c.title || t.common.newChat).toLowerCase().includes(q) || c.messages.some((m) => m.text.toLowerCase().includes(q)))
 
-  function handleClear() {
-    if (window.confirm(h.confirm)) {
+  async function handleClear() {
+    if (await confirmAction({ message: h.confirm, danger: true, confirmLabel: t.common.delete })) {
       clearChats()
       showToast(h.cleared)
     }

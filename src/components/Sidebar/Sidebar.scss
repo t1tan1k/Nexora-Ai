@@ -310,3 +310,130 @@
     transform: scaleY(0);
   }
 }
+
+@media (max-width: 768px), (pointer: coarse) {
+  .sidebar {
+    background-color: var(--bg-elevated);
+  }
+}
+
+.sidebar-langs {
+  display: none;
+  gap: 6px;
+  margin-bottom: 8px;
+
+  button {
+    flex: 1;
+    padding: 9px 0;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-gray);
+
+    &.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--primary-soft);
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar-langs {
+    display: flex;
+  }
+}
+
+/* ---------- Warm & calm ---------- */
+.sidebar {
+  background: var(--bg-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+
+  &::after {
+    display: none;
+  }
+
+  .sidebar-logo {
+    .logo-icon {
+      background: var(--primary);
+      box-shadow: none;
+      color: var(--on-primary);
+      border-radius: 10px;
+      animation: none;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 22px;
+    }
+  }
+
+  .nav-label {
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 12px;
+  }
+
+  .nav-link {
+    padding: 9px 12px;
+    border-radius: 10px;
+
+    &:hover {
+      background: var(--bg-input);
+
+      svg {
+        transform: none;
+      }
+    }
+
+    &.active {
+      background: var(--bg-input);
+      box-shadow: none;
+
+      &::before {
+        display: none;
+      }
+
+      svg {
+        color: var(--text);
+      }
+    }
+  }
+
+  .upgrade-card {
+    background: var(--bg-card);
+    border-color: var(--border);
+
+    &::after {
+      display: none;
+    }
+
+    .upgrade-icon {
+      animation: none;
+    }
+
+    h4 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 16px;
+    }
+  }
+}
+
+/* ---------- Logo tile (modern) ---------- */
+.sidebar .logo-icon {
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--primary) 88%, #fff),
+    var(--primary) 55%,
+    color-mix(in srgb, var(--primary) 82%, #000)
+  );
+  box-shadow:
+    0 6px 16px -8px color-mix(in srgb, var(--primary) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: var(--on-primary);
+  font-family: inherit;
+}

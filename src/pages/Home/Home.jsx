@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Code2, Globe, Languages, Lock, MessageSquare, PenLine, Shield, Sparkles, Zap } from 'lucide-react'
 import SiteNav from '../../components/Site/SiteNav'
 import SiteFooter from '../../components/Site/SiteFooter'
-import { OrnamentDivider, Tunduk } from '../../components/Nomad/Ornaments'
+import LogoMark from '../../components/Logo/LogoMark'
 import Background from '../../components/Background/Background'
 import CountUp from '../../components/CountUp/CountUp'
 import { useApp } from '../../hooks/useApp'
@@ -90,7 +90,6 @@ function Home() {
         </div>
 
         <div className="hero-stage">
-          <Tunduk className="hero-tunduk" />
           <div className="hero-visual" onMouseMove={tilt} onMouseLeave={resetTilt}>
             <div className="mock-window glass">
               <div className="mock-top">
@@ -102,7 +101,7 @@ function Home() {
               <div className="mock-body" key={lang}>
                 <div className="mock-msg user">{h.mockUser}</div>
                 <div className="mock-msg ai">
-                  <Tunduk />
+                  <LogoMark />
                   <div>
                     <p>{h.mockAi1}</p>
                     <p>{h.mockAi2}</p>
@@ -133,8 +132,6 @@ function Home() {
           </div>
         </div>
       </section>
-
-      <OrnamentDivider className="home-divider" />
 
       <div className="marquee" aria-hidden="true">
         <div className="marquee-track">
@@ -196,8 +193,6 @@ function Home() {
           ))}
         </div>
       </section>
-
-      <OrnamentDivider className="home-divider" />
 
       <section className="section">
         <div className="cta-band gradient-border reveal">

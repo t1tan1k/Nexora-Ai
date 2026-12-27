@@ -1,186 +1,63 @@
-@use "../../styles/ornaments" as *;
-
 .bg-scene {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(
-      130% 90% at 50% -10%,
+  background: var(--bg);
+}
+
+// Two large, very soft patches of warm light that drift slowly. Pre-blurred with radial gradients
+// (no CSS filter), and moved only with transform, so the GPU does all the work.
+.bg-glow {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  opacity: 0.55;
+  will-change: transform;
+
+  &.g1 {
+    left: -20vmax;
+    top: -30vmax;
+    background: radial-gradient(
+      closest-side,
       color-mix(in srgb, var(--primary) 16%, transparent),
-      transparent 65%
-    ),
-    var(--bg);
-}
-
-.bg-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* ---------- Nomad: the inside of a yurt at night ---------- */
-// Warm light from the hearth below, flickering slowly.
-.bg-hearth {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      70% 45% at 50% 108%,
-      color-mix(in srgb, var(--primary) 55%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      45% 30% at 50% 104%,
-      color-mix(in srgb, var(--secondary) 45%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      60% 40% at 50% -5%,
-      color-mix(in srgb, var(--secondary) 14%, transparent),
-      transparent 70%
+      transparent
     );
-  opacity: var(--hearth-opacity);
-  transform-origin: 50% 100%;
-  animation: hearthFlicker 5s ease-in-out infinite alternate;
-}
-
-// Shyrdak pattern, only near the edges of the screen (the middle stays calm for text).
-.bg-pattern {
-  position: absolute;
-  inset: -120px;
-  background: var(--secondary);
-  opacity: var(--pattern-opacity);
-  -webkit-mask-image:
-    $orn-tile, radial-gradient(75% 70% at 50% 45%, transparent 35%, #000 85%);
-  mask-image:
-    $orn-tile, radial-gradient(75% 70% at 50% 45%, transparent 35%, #000 85%);
-  -webkit-mask-size:
-    120px 120px,
-    100% 100%;
-  mask-size:
-    120px 120px,
-    100% 100%;
-  -webkit-mask-repeat: repeat, no-repeat;
-  mask-repeat: repeat, no-repeat;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-  animation: patternDrift 90s linear infinite;
-}
-
-// The yurt crown above, turning very slowly; it leans toward the mouse a little.
-.bg-tunduk {
-  position: absolute;
-  left: 50%;
-  top: -34vmin;
-  width: 92vmin;
-  height: 92vmin;
-  margin-left: -46vmin;
-  background: radial-gradient(
-    closest-side,
-    var(--secondary),
-    color-mix(in srgb, var(--secondary) 60%, var(--primary))
-  );
-  opacity: var(--tunduk-opacity);
-  -webkit-mask: $orn-tunduk center / contain no-repeat;
-  mask: $orn-tunduk center / contain no-repeat;
-  translate: calc((var(--mx, 50vw) - 50vw) * 0.02)
-    calc((var(--my, 30vh) - 30vh) * 0.02);
-  animation: rotateSlow 240s linear infinite;
-}
-
-.vivid {
-  .bg-tunduk {
-    opacity: calc(var(--tunduk-opacity) * 1.3);
+    animation: drift1 38s ease-in-out infinite alternate;
   }
 
-  .bg-hearth {
-    opacity: calc(var(--hearth-opacity) * 1.3);
-  }
-}
-
-@keyframes hearthFlicker {
-  0% {
-    transform: scale(1, 1);
-    filter: brightness(1);
-  }
-
-  40% {
-    transform: scale(1.03, 1.06);
-    filter: brightness(1.12);
-  }
-
-  100% {
-    transform: scale(0.98, 1.02);
-    filter: brightness(0.92);
-  }
-}
-
-@keyframes patternDrift {
-  to {
-    translate: 120px 120px;
-  }
-}
-
-@keyframes rotateSlow {
-  to {
-    rotate: 360deg;
-  }
-}
-
-.bg-minimal {
-  position: absolute;
-  inset: -20%;
-  background:
-    radial-gradient(
-      40% 35% at 25% 30%,
-      color-mix(in srgb, var(--primary) 55%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      35% 30% at 75% 65%,
-      color-mix(in srgb, var(--secondary) 45%, transparent),
-      transparent 70%
+  &.g2 {
+    right: -25vmax;
+    bottom: -35vmax;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--secondary) 12%, transparent),
+      transparent
     );
-  filter: blur(40px);
-  opacity: 0.3;
+    animation: drift2 46s ease-in-out infinite alternate;
+  }
 }
 
-.bg-spotlight {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    460px circle at var(--mx, 50%) var(--my, 30%),
-    var(--primary-soft),
-    transparent 65%
-  );
+.vivid .bg-glow {
+  opacity: 0.85;
 }
 
-.bg-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    120% 100% at 50% 40%,
-    transparent 55%,
-    var(--vignette) 100%
-  );
+@keyframes drift1 {
+  to {
+    transform: translate(18vmax, 12vmax) scale(1.1);
+  }
 }
 
-.bg-noise {
-  position: absolute;
-  inset: 0;
-  opacity: 0.045;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+@keyframes drift2 {
+  to {
+    transform: translate(-14vmax, -10vmax) scale(1.08);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bg-hearth,
-  .bg-pattern,
-  .bg-tunduk {
+  .bg-glow {
     animation: none;
   }
 }

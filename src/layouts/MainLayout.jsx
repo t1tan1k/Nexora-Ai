@@ -14,13 +14,16 @@ function MainLayout() {
     window.scrollTo(0, 0)
   }, [location.pathname])
 
+  // The chat fills the whole screen; its own burger menu holds the chats and the site links.
+  const fullScreen = location.pathname === '/chat'
+
   return (
-    <div className="main-layout">
+    <div className={`main-layout ${fullScreen ? 'full-screen' : ''}`}>
       <Background />
-      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
+      {!fullScreen && <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />}
 
       <div className="main-content">
-        <Header onMenu={() => setMenuOpen(true)} />
+        {!fullScreen && <Header onMenu={() => setMenuOpen(true)} />}
 
         <main className="app-main">
           <div className="page" key={location.key}>
