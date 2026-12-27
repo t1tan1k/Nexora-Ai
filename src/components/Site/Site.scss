@@ -111,7 +111,7 @@
     margin-left: 20px;
   }
 
-  .home-menu {
+  .home-nav-cta {
     display: none;
   }
 }
@@ -158,53 +158,11 @@
 
 @media (max-width: $mobile) {
   .home-nav {
-    padding: 14px 5vw;
+    padding: 12px 5vw;
 
-    .home-menu {
-      display: grid;
-    }
-
+    // Links live in the bottom tab bar on phones.
     .home-links {
-      position: fixed;
-      top: 70px;
-      left: 16px;
-      right: 16px;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 6px;
-      padding: 16px;
-      border-radius: 18px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      opacity: 0;
-      transform: translateY(-10px) scale(0.98);
-      pointer-events: none;
-      transition:
-        opacity 0.3s,
-        transform 0.35s $ease;
-
-      &.open {
-        opacity: 1;
-        transform: none;
-        pointer-events: auto;
-      }
-
-      > a {
-        padding: 10px 8px;
-
-        &::after {
-          display: none;
-        }
-      }
-
-      .home-links-auth {
-        margin-top: 8px;
-
-        .btn {
-          flex: 1;
-        }
-      }
+      display: none;
     }
   }
 
@@ -274,170 +232,97 @@
   font-family: inherit;
 }
 
-/* ---------- Phone menu: a drawer at the right edge ---------- */
-.home-nav-overlay {
+/* ---------- Phone tab bar (bottom) ---------- */
+.site-tabbar {
   display: none;
 }
 
 @media (max-width: $mobile) {
-  .home-nav {
-    .home-menu {
-      position: relative;
-      z-index: 2;
-    }
-
-    .home-links {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: auto;
-      right: 0;
-      z-index: 1;
-      width: min(320px, 84vw);
-      padding: 84px 18px 24px;
-      border-radius: 0;
-      border: none;
-      border-left: 1px solid var(--border);
-      background: var(--bg-elevated);
-      box-shadow: var(--shadow);
-      opacity: 1;
-      transform: translateX(102%);
-      visibility: hidden;
-      overflow-y: auto;
-      transition:
-        transform 0.32s $ease,
-        visibility 0s linear 0.32s;
-
-      &.open {
-        transform: none;
-        visibility: visible;
-        transition: transform 0.32s $ease;
-      }
-
-      > a {
-        padding: 12px 10px;
-        border-radius: 10px;
-        font-size: 16px;
-        color: var(--text);
-        transition: background 0.2s;
-
-        &:hover,
-        &.active {
-          background: var(--bg-input);
-        }
-      }
-
-      .home-links-auth {
-        margin-top: auto;
-        padding-top: 16px;
-        border-top: 1px solid var(--border);
-      }
-    }
-  }
-
-  .home-nav-overlay {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background: rgba(31, 30, 27, 0.32);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-
-    &.show {
-      opacity: 1;
-      pointer-events: auto;
-    }
-  }
-}
-
-@media (max-width: $mobile) {
-  // The language switch and the ✕ stay on top of the open drawer.
   .home-nav .home-nav-tools {
-    position: relative;
-    z-index: 2;
+    margin-left: auto;
+    gap: 8px;
   }
-}
 
-/* ---------- Phone drawer polish ---------- */
-.home-nav .drawer-label,
-.home-nav .drawer-icon {
-  display: none;
-}
+  .home-nav .home-nav-cta {
+    display: inline-flex;
+    white-space: nowrap;
+  }
 
-@media (max-width: $mobile) {
-  .home-nav .home-links {
-    gap: 2px;
-    padding-top: 22px;
+  .site-tabbar {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 60;
+    display: flex;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 26px;
+    background: #262624;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.45);
+    animation: tabbarIn 0.4s $ease backwards;
 
-    .drawer-label {
-      display: block;
-      height: 40px;
-      margin: 0 0 14px 10px;
-      line-height: 40px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-gray);
-    }
-
-    > a {
+    a {
+      flex: 1;
+      min-width: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 14px;
-      padding: 13px 12px;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 500;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 2px 8px;
+      border-radius: 20px;
+      color: #a9a69c;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        background 0.25s,
+        color 0.25s,
+        transform 0.15s;
 
-      .drawer-icon {
-        display: block;
-        width: 20px;
-        height: 20px;
-        flex-shrink: 0;
-        color: var(--text-gray);
-        transition: color 0.2s;
+      svg {
+        width: 21px;
+        height: 21px;
       }
 
-      &:hover .drawer-icon,
-      &.active .drawer-icon {
-        color: var(--gold);
+      span {
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
       }
-    }
 
-    // Items slide in one after another when the drawer opens.
-    &.open > a,
-    &.open .home-links-auth {
-      animation: drawerItem 0.36s $ease backwards;
-    }
-
-    @for $i from 2 through 7 {
-      &.open > :nth-child(#{$i}) {
-        animation-delay: #{0.04 + ($i - 2) * 0.04}s;
+      &:active {
+        transform: scale(0.95);
       }
-    }
 
-    .home-links-auth {
-      gap: 10px;
-
-      .btn {
-        padding: 12px;
-        font-size: 15px;
+      &.active {
+        background: #f5f3ec;
+        color: #1f1e1b;
       }
     }
   }
 
-  // A stronger shade in dark mode, where the light one was hard to see.
-  :root:not([data-theme="light"]) .home-nav-overlay {
-    background: rgba(0, 0, 0, 0.55);
+  // Room for the tab bar under the last content.
+  .site-page,
+  .home {
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
   }
 }
 
-@keyframes drawerItem {
+@keyframes tabbarIn {
   from {
     opacity: 0;
-    transform: translateX(16px);
+    transform: translateY(20px);
+  }
+}
+
+@media (max-width: $mobile) {
+  // Pricing (app layout) keeps the bottom bar: leave room under the last card.
+  .main-layout.with-tabbar .app-main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }

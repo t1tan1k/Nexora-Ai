@@ -437,3 +437,33 @@
   color: var(--on-primary);
   font-family: inherit;
 }
+
+/* ---------- Phone sidebar fits the screen ---------- */
+.sidebar {
+  // dvh = the height you actually see (Safari's toolbars excluded); 100vh hid the bottom items.
+  height: 100dvh;
+  overscroll-behavior: contain;
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+
+  // In a scrolling column nothing should be squeezed (that cut the Pro card in half).
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: $tablet) {
+  .sidebar {
+    width: min(290px, 84vw);
+  }
+
+  .sidebar .upgrade-card {
+    margin-top: 16px;
+  }
+}
+
+// Short phone screens: the Pro card is the first thing to go.
+@media (max-width: $tablet) and (max-height: 740px) {
+  .sidebar .upgrade-card {
+    display: none;
+  }
+}

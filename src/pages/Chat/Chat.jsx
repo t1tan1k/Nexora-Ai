@@ -111,6 +111,26 @@ function Chat() {
   const [typingFor, setTypingFor] = useState(null)
   const [stream, setStream] = useState(null)
   const [panelOpen, setPanelOpen] = useState(false)
+
+  // iPhone: the keyboard does not shrink the page, so the chat sizes itself to the visible area
+  // (visualViewport) and the page is held at the top. The composer then sits right above the keyboard.
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const root = document.documentElement
+    const update = () => {
+      root.style.setProperty('--chat-h', `${Math.round(vv.height)}px`)
+      if (window.scrollY !== 0) window.scrollTo(0, 0)
+    }
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+      root.style.removeProperty('--chat-h')
+    }
+  }, [])
   const [titleMenu, setTitleMenu] = useState(false)
   const titleRef = useRef(null)
   useEffect(() => {

@@ -839,3 +839,24 @@ textarea.input {
 .main-layout.full-screen .app-main {
   padding: 0;
 }
+
+/* ---------- iPhone fixes ---------- */
+// Nothing may push the page sideways: Safari then zooms the whole page out to fit it.
+html,
+body {
+  overflow-x: clip;
+}
+
+// Safari zooms in on any field with text smaller than 16px and stays zoomed. Phones get 16px.
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+body {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
